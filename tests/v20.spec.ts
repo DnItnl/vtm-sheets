@@ -1,0 +1,190 @@
+import { test, expect, type Page } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
+
+async function create(page: Page) {
+  await page.goto('/')
+  await page.getByText('Создать персонажа').click()
+  await page.getByRole('textbox', { name: 'Имя', exact: true }).fill('Леон')
+}
+
+test('edit, close immediately and reopen offline', async ({ page, context }) => {
+  await create(page)
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready
+  })
+  await page.getByRole('combobox', { name: 'Поколение', exact: true }).selectOption({ label: '7' })
+  await expect(page.getByText('Запас крови · 10 / 20')).toBeVisible()
+  await expect(page.getByText(/За ход/)).toHaveCount(0)
+  const dot = page.getByRole('button', { name: 'Сила 4', exact: true })
+  await dot.click()
+  await expect(dot).toHaveAttribute('aria-pressed', 'true')
+  await dot.click()
+  await page.getByRole('button', { name: 'Синяки Нет урона' }).click()
+  await page.getByRole('button', { name: 'Добавить' }).first().click()
+  await page.getByLabel('Дисциплины', { exact: true }).fill('Присутствие')
+  await expect(page.getByText('Сохранено')).toBeVisible()
+  await page.getByLabel('Заметки').fill('Встреча у реки')
+  const url = page.url()
+  await page.close()
+  await context.setOffline(true)
+  const next = await context.newPage()
+  await next.goto(url)
+  await expect(next.getByRole('textbox', { name: 'Имя', exact: true })).toHaveValue('Леон')
+  await expect(next.getByLabel('Заметки')).toHaveValue('Встреча у реки')
+  await expect(next.getByRole('button', { name: 'Синяки Ударный' })).toBeVisible()
+  await expect(next.getByRole('button', { name: 'Сила 3', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await next.getByLabel('Переключить на английский').click()
+  await expect(next.getByLabel('Disciplines', { exact: true })).toHaveValue('Presence')
+  await next.getByRole('button', { name: 'Abilities', exact: true }).click()
+  await next.emulateMedia({ media: 'print' })
+  await expect(next.getByText('Athletics', { exact: true })).toBeVisible()
+  await expect(next.locator('header')).toBeHidden()
+  const pdf = await next.pdf({ preferCSSPageSize: true })
+  expect(pdf.toString('latin1')).toMatch(/MediaBox\s*\[0 0 59[45].* 84[12]/)
+})
+
+test('JSON round trip, collisions and atomic rejection', async ({ page }) => {
+  await create(page)
+  const download = page.waitForEvent('download')
+  await page.getByLabel('Экспорт JSON').click()
+  const file = await download
+  expect(file.suggestedFilename()).toBe('Леон-v20.json')
+  const buffer = await readFile(await file.path())
+  await page.getByRole('link', { name: 'Персонажи' }).click()
+  const cards = page.locator('article')
+  await expect(cards).toHaveCount(4)
+  const total = await cards.count()
+  const upload = page.locator('input[type=file]')
+  await upload.setInputFiles({ name: 'record.json', mimeType: 'application/json', buffer })
+  await expect(cards).toHaveCount(total + 1)
+  const invalid = Buffer.from(JSON.stringify([JSON.parse(buffer.toString()), {}]))
+  await upload.setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: invalid })
+  await expect(page.getByText(/Ошибка импорта/)).toBeVisible()
+  await page.reload()
+  await expect(cards).toHaveCount(total + 1)
+  const backup = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Резервная копия' }).click()
+  await upload.setInputFiles(await (await backup).path())
+  await expect(cards).toHaveCount(2 * (total + 1))
+})
+
+test('mobile search, filter, copy and delete', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto('/')
+  const cards = page.locator('article')
+  await expect(cards).toHaveCount(3)
+  const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)
+  expect(await fits()).toBe(true)
+  await page.getByLabel('Клан', { exact: true }).selectOption('Ventrue')
+  await expect(cards).toHaveCount(1)
+  await page.getByLabel('Поиск по имени').fill('Эве')
+  await expect(cards).toHaveCount(0)
+  await page.getByText('Сбросить фильтры').click()
+  await page.getByLabel(/Действия Виктор/).click()
+  await page.getByText('Дублировать').click()
+  await expect(cards).toHaveCount(4)
+  await page.getByLabel(/Действия .*копия/).click()
+  page.once('dialog', (dialog) => dialog.accept())
+  await page.getByText('Удалить').click()
+  await expect(cards).toHaveCount(3)
+  await cards.first().locator('a').click()
+  await expect(page.getByRole('textbox', { name: 'Имя', exact: true })).toBeVisible()
+  expect(await fits()).toBe(true)
+})
+
+test('theme, temporary willpower, virtues, experience and notes persist', async ({ page }) => {
+  await create(page)
+  await page.getByLabel('Сменить тему').click()
+  await page.getByLabel('Постоянная воля 6', { exact: true }).click()
+  await page.getByLabel('Временная воля 5', { exact: true }).click()
+  await page.getByLabel('Постоянная воля 3', { exact: true }).click()
+  await page.getByLabel('Совесть / Убеждённость').selectOption({ label: 'Убеждённость' })
+  await page.getByRole('spinbutton', { name: 'Всего' }).fill('42')
+  await page.getByRole('spinbutton', { name: 'Потрачено' }).fill('13')
+  await page.getByLabel('Ритуалы').fill('Обряд')
+  await page.getByLabel('Клан', { exact: true }).fill('Бруха')
+  await expect(page.getByText('Сохранено')).toBeVisible()
+  await page.reload()
+  await expect(page.locator('html')).toHaveClass('light')
+  await expect(page.getByText('Сила воли · 3 / 3')).toBeVisible()
+  await expect(page.getByLabel('Убеждённость 1', { exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(page.getByText('29', { exact: true })).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Ритуалы' })).toHaveValue('Обряд')
+  await page.getByRole('link', { name: 'Персонажи' }).click()
+  await expect(page.locator('article').first()).toContainText('Бруха')
+})
+
+test('preview opens the latest sheet in a separate PDF tab offline', async ({ page, context }) => {
+  await create(page)
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready
+  })
+  await page.reload()
+  await expect(page.getByRole('textbox', { name: 'Имя', exact: true })).toHaveValue('Леон')
+  await context.setOffline(true)
+
+  async function preview(expectedName: string) {
+    const popup = page.waitForEvent('popup')
+    await page.getByRole('button', { name: 'Превью' }).click()
+    const tab = await popup
+    await tab.waitForURL(/^blob:/, { waitUntil: 'commit' })
+    const result = await page.evaluate(async (url) => {
+      const response = await fetch(url)
+      return {
+        type: response.headers.get('Content-Type'),
+        bytes: Array.from(new Uint8Array(await response.arrayBuffer())),
+      }
+    }, tab.url())
+    await tab.close()
+    expect(result.type).toBe('application/pdf')
+    const pdf = Buffer.from(result.bytes)
+    expect(pdf.subarray(0, 5).toString()).toBe('%PDF-')
+    // PDF stores Cyrillic document titles in UTF-16BE.
+    expect(pdf.includes(Buffer.from(expectedName, 'utf16le').swap16())).toBe(true)
+    return pdf.toString('latin1').match(/\/Type \/Page\b/g)?.length
+  }
+
+  expect(await preview('Леон')).toBe(1)
+  await page
+    .getByRole('textbox', { name: 'Заметки' })
+    .fill('Длинная запись в дневнике.\n'.repeat(120))
+  await page.getByRole('button', { name: 'Дополнительно' }).click()
+  await page.getByRole('textbox', { name: 'Имя', exact: true }).fill('Валентина')
+  expect(await preview('Валентина')).toBeGreaterThan(1)
+})
+
+test('profile presets and custom values persist across languages', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await create(page)
+  await page.getByRole('textbox', { name: 'Возраст' }).fill('120')
+  for (const [label, value] of [
+    ['Натура', 'Судья'],
+    ['Маска', 'Бунтарь'],
+    ['Амплуа', 'Сыщик'],
+    ['Клан', 'Вентру'],
+    ['Путь', 'Путь Крови'],
+  ]) {
+    await page.getByRole('combobox', { name: 'Выбрать ' + label }).selectOption({ label: value })
+    await expect(page.getByRole('textbox', { name: label, exact: true })).toHaveValue(value)
+  }
+  await expect(page.getByText('Сохранено')).toBeVisible()
+  await page.reload()
+  await page.getByLabel('Переключить на английский').click()
+  await expect(page.getByRole('textbox', { name: 'Age' })).toHaveValue('120')
+  await expect(page.getByRole('textbox', { name: 'Nature' })).toHaveValue('Judge')
+  await expect(page.getByRole('textbox', { name: 'Path' })).toHaveValue('Path of Blood')
+  await page.getByRole('textbox', { name: 'Role' }).fill('Courier')
+  await page.getByRole('combobox', { name: 'Choose Path' }).selectOption({ label: 'Humanity' })
+  await expect(page.getByText('Humanity · 7')).toBeVisible()
+  await expect(page.getByText('Saved')).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('textbox', { name: 'Role' })).toHaveValue('Courier')
+  await expect(page.getByText(/Chronicle|Concept|Per turn/)).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+})
