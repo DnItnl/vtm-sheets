@@ -9,7 +9,7 @@
   const groups = ['disciplines', 'backgrounds'] as const
 </script>
 
-<div class="grid">
+<div class="grid advantages">
   {#each groups as key (key)}
     {@const discipline = key === 'disciplines'}
     {@const label = discipline ? t('Дисциплины', 'Disciplines') : t('Дополнения', 'Backgrounds')}

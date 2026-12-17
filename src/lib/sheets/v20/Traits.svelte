@@ -9,12 +9,12 @@
   const groups = $derived(traitGroups(attributes))
 </script>
 
-<div class="grid" class:elder={max > 5}>
-  {#each groups as group, column}
+<div class={['grid traits', { attributes }]}>
+  {#each groups as group, column (column)}
     {@const labels = group.split('|')}
     <div>
       <h3>{labels[0]}</h3>
-      {#each labels.slice(1) as label, i}
+      {#each labels.slice(1) as label, i (i)}
         <div class="trait">
           <span>{label}</span><DotRating
             {label}

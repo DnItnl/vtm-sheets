@@ -192,24 +192,33 @@
   </Section>
   <Section name={t('Состояние', 'Status')}>
     <div class="grid tracks">
-      <div>
-        <h3>{data.path ? t('Путь', 'Path') : t('Человечность', 'Humanity')} · {data.humanity}</h3>
-        <DotRating
-          label={t('Человечность / Путь', 'Humanity / Path')}
-          bind:value={data.humanity}
-          max={10}
-        />
-        <Choice
-          label={t('Путь', 'Path')}
-          dict={paths}
-          empty={t('Человечность', 'Humanity')}
-          bind:value={data.path}
-        />
-        <h3>{t('Запас крови', 'Blood pool')} · {data.blood} / {max.pool}</h3>
-        <DotRating square label={t('Кровь', 'Blood')} bind:value={data.blood} max={max.pool} />
+      <div class="resources">
+        <div class="humanity">
+          <h3>
+            {data.path ? t('Путь', 'Path') : t('Человечность', 'Humanity')}
+            <span>· {data.humanity}</span>
+          </h3>
+          <DotRating
+            label={t('Человечность / Путь', 'Humanity / Path')}
+            bind:value={data.humanity}
+            max={10}
+          />
+        </div>
+        <div class="path-field">
+          <Choice
+            label={t('Путь', 'Path')}
+            dict={paths}
+            empty={t('Человечность', 'Humanity')}
+            bind:value={data.path}
+          />
+        </div>
+        <div class="blood">
+          <h3>{t('Запас крови', 'Blood pool')} <span>· {data.blood} / {max.pool}</span></h3>
+          <DotRating square label={t('Кровь', 'Blood')} bind:value={data.blood} max={max.pool} />
+        </div>
       </div>
-      <div>
-        <h3>{t('Сила воли', 'Willpower')} · {data.currentWill} / {data.willpower}</h3>
+      <div class="will">
+        <h3>{t('Сила воли', 'Willpower')} <span>· {data.currentWill} / {data.willpower}</span></h3>
         <small>{t('Постоянная', 'Permanent')}</small>
         <DotRating
           label={t('Постоянная воля', 'Permanent willpower')}
@@ -226,7 +235,7 @@
           cap={data.willpower}
         />
       </div>
-      <div>
+      <div class="health">
         <h3>{t('Здоровье', 'Health')}</h3>
         <DamageTrack bind:health={data.health} />
       </div>

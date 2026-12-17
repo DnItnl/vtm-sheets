@@ -62,6 +62,24 @@
     outline: 2px solid var(--accent);
     border-radius: 7px;
   }
+  @media screen and (max-width: 980px) {
+    .choice {
+      min-width: 0;
+      width: 100%;
+    }
+    .choice input:not([hidden]) {
+      padding: 0 20px 0 5px;
+      text-overflow: ellipsis;
+    }
+    .choice select {
+      width: 44px;
+      min-width: 0;
+    }
+    .choice :global(svg) {
+      right: 3px;
+      width: 14px;
+    }
+  }
   @media print {
     .choice {
       display: none;

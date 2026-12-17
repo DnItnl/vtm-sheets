@@ -188,3 +188,28 @@ test('profile presets and custom values persist across languages', async ({ page
   await expect(page.getByText(/Chronicle|Concept|Per turn/)).toHaveCount(0)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
 })
+
+test('mobile sheet keeps three columns and edits ratings from the full trait row', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await create(page)
+  const groups = page.locator('.traits').first().locator('h3')
+  const tops = await groups.evaluateAll((nodes) =>
+    nodes.map((node) => node.getBoundingClientRect().top),
+  )
+  expect(tops).toHaveLength(3)
+  expect(new Set(tops).size).toBe(1)
+  const strength = page.getByRole('combobox', { name: 'Сила', exact: true })
+  await strength.selectOption({ label: '4' })
+  await expect(strength).toHaveValue('4')
+  await page.getByRole('combobox', { name: 'Постоянная воля' }).selectOption({ label: '6' })
+  await page.getByRole('combobox', { name: 'Временная воля' }).selectOption({ label: '5' })
+  await page.getByRole('combobox', { name: 'Постоянная воля' }).selectOption({ label: '3' })
+  await expect(page.getByRole('combobox', { name: 'Временная воля' })).toHaveValue('3')
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect(page.getByRole('button', { name: 'Сила 4', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+})

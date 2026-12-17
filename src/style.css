@@ -642,7 +642,7 @@ h3 {
   font-size: 20px;
   margin-bottom: 6px;
 }
-.tracks h3:not(:first-child) {
+.blood {
   margin-top: 18px;
 }
 .rating {
@@ -732,10 +732,6 @@ h3 {
   .cards:not(.list) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .grid,
-  .fields {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .filters {
     gap: 10px;
   }
@@ -747,12 +743,6 @@ h3 {
   }
   .search {
     max-width: none;
-  }
-  .profile {
-    grid-template-columns: 150px 1fr;
-  }
-  .photo {
-    height: 190px;
   }
   .hero {
     background-position: 62% 44%;
@@ -825,13 +815,8 @@ h3 {
   .list .stamp {
     display: none;
   }
-  .grid,
-  .profile,
   .notes {
     grid-template-columns: 1fr;
-  }
-  .photo {
-    width: 158px;
   }
   .trait > span {
     width: auto;
@@ -946,6 +931,232 @@ h3 {
   }
   .tools button {
     padding-inline: 10px;
+  }
+}
+@media screen and (max-width: 980px) {
+  .sheet.wrap {
+    width: min(96%, 820px);
+  }
+  .sheet .body {
+    padding: 4px 8px 10px;
+  }
+  .sheet .grid,
+  .profile {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .profile .fields,
+  .resources {
+    display: contents;
+  }
+  .profile .fields label:first-child {
+    grid-column: span 2;
+  }
+  .photo {
+    grid-row: span 2;
+    height: auto;
+    width: auto;
+  }
+  .photo button {
+    bottom: 3px;
+    right: 2px;
+  }
+  .photo button + button {
+    left: 2px;
+  }
+  .sheet .fields label,
+  .sheet .field {
+    font-size: 12px;
+    gap: 2px;
+  }
+  .sheet input:not([hidden]),
+  .sheet select {
+    font-size: 13px;
+    padding-inline: 6px;
+  }
+  .sheet h3 {
+    font-size: clamp(15px, 4.2vw, 19px);
+    text-align: center;
+    margin-bottom: 4px;
+    overflow-wrap: anywhere;
+  }
+  .sheet .tracks {
+    row-gap: 4px;
+    align-items: start;
+  }
+  .tracks h3 span {
+    display: block;
+    font: 600 13px 'Inter Variable';
+    margin-top: 5px;
+    color: var(--ink);
+  }
+  .blood {
+    grid-column: 2;
+    grid-row: 1;
+    margin-top: 0;
+  }
+  .will {
+    grid-column: 3;
+    grid-row: 1 / 3;
+    text-align: center;
+  }
+  .will small {
+    display: none;
+  }
+  .path-field {
+    grid-column: 1/3;
+    grid-row: 2;
+    align-self: start;
+  }
+  .health {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .health h3,
+  .health .damage-legend,
+  .health .wound:last-of-type {
+    grid-column: 1/-1;
+  }
+  .health .wound:last-of-type {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 0;
+  }
+  .health .wound:last-of-type small {
+    display: none;
+  }
+  .health .damage-legend {
+    font-size: 11px;
+    justify-content: center;
+    margin-top: 4px;
+  }
+  .health .wound small {
+    margin: 0;
+    font-size: 11px;
+  }
+  .health .wound svg {
+    margin: 0;
+    order: -1;
+    grid-column: 1/-1;
+  }
+  .health .wound {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    justify-items: center;
+    gap: 2px 4px;
+    padding: 5px 2px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 11px;
+  }
+  .health .wound:has(path) {
+    background: var(--active);
+    border-color: var(--accent);
+  }
+  .health .wound small:empty {
+    display: none;
+  }
+  .health .wound:has(small:empty) {
+    grid-template-columns: 1fr;
+  }
+
+  .health h3 {
+    text-align: left;
+    font-size: 18px;
+  }
+
+  .traits {
+    row-gap: 0;
+  }
+  .traits > div {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 11;
+  }
+  .traits.attributes > div {
+    grid-row: span 4;
+  }
+  .traits .trait {
+    flex-direction: column;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    text-align: center;
+    font-size: clamp(11px, 3.1vw, 14px);
+    position: relative;
+    padding: 7px 0;
+    gap: 5px;
+    min-height: 48px;
+  }
+  .traits .trait > span {
+    padding: 0;
+    line-height: 1.15;
+    hyphens: auto;
+    min-width: 0;
+  }
+  .traits .trait .compact-rating {
+    position: static;
+    min-height: 0;
+    padding: 0;
+  }
+  .traits .trait:focus-within {
+    outline: 2px solid var(--accent);
+  }
+  .traits .trait .compact-rating:focus-within {
+    outline: none;
+  }
+  .custom {
+    font-size: 12px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    padding: 3px 0;
+    text-align: center;
+  }
+  .custom > :is(.choice, input, select, span) {
+    grid-column: 1/-1;
+  }
+  .custom:not(:has(> button)) .compact-rating {
+    grid-column: 1/-1;
+  }
+  .custom .marks {
+    grid-template-columns: repeat(5, 8px);
+    gap: 3px;
+  }
+  .custom .marks i {
+    width: 8px;
+    height: 8px;
+  }
+  .sheet .custom input:not([hidden]),
+  .sheet .custom select {
+    min-width: 0;
+    font-size: 12px;
+  }
+  .custom > button {
+    order: 2;
+    min-width: 44px;
+    color: var(--muted);
+  }
+  .custom > button svg {
+    width: 15px;
+  }
+  .add {
+    gap: 2px;
+    font-size: 12px;
+    width: 100%;
+  }
+  .add svg {
+    width: 15px;
+  }
+  .sheet .notes textarea {
+    font-size: 16px;
+  }
+  .sheet .custom > select {
+    padding-inline: 2px;
+  }
+  .notes {
+    gap: 10px;
   }
 }
 @page {
@@ -1070,7 +1281,7 @@ h3 {
     padding: 0;
     break-inside: avoid;
   }
-  .tracks h3:not(:first-child) {
+  .blood {
     margin-top: 2mm;
   }
   .tracks .rating {
