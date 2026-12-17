@@ -22,8 +22,8 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
-      - run: npm run e2e
+      - run: npx playwright install --with-deps --no-shell chromium
+      - run: npm run e2e -- --reporter=list,github
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
