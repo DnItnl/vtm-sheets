@@ -1,3 +1,4 @@
+import { copyrightNotice, darkPackLogo } from '../../darkPack'
 import pdfMake from 'pdfmake/build/pdfmake'
 import type { CanvasElement, Column, Content, TDocumentDefinitions } from 'pdfmake/interfaces'
 import regular from 'pdfmake/fonts/Roboto/Roboto-Regular.ttf?inline'
@@ -202,6 +203,7 @@ export async function characterPdf({ name, data }: CharacterRecord) {
   })
   const doc: TDocumentDefinitions = {
     pageSize: 'A4',
+    images: { darkPack: darkPackLogo },
     pageMargins: [32, 47, 32, 40],
     info: { title: characterName + ' · V20' },
     defaultStyle: { fontSize: 9.5, color: '#261d21' },
@@ -215,12 +217,25 @@ export async function characterPdf({ name, data }: CharacterRecord) {
     },
     footer: (page, total) => ({
       columns: [
-        { text: 'V20   ·   Vampire: The Masquerade' },
-        { text: page + ' / ' + total, alignment: 'right' },
+        { image: 'darkPack', width: 28 },
+        {
+          stack: [
+            {
+              text: t(
+                'V20 · Неофициальный фанатский проект World of Darkness',
+                'V20 · Unofficial World of Darkness fan project',
+              ),
+              bold: true,
+            },
+            copyrightNotice,
+          ],
+        },
+        { text: page + ' / ' + total, width: 42, alignment: 'right' },
       ],
+      columnGap: 8,
       color: muted,
-      fontSize: 8,
-      margin: [32, 12, 32, 0],
+      fontSize: 7,
+      margin: [32, 4, 32, 0],
     }),
     content: [
       {

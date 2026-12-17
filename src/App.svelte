@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { agreement, copyrightNotice, darkPackLogo } from './lib/darkPack'
   import { onMount } from 'svelte'
   import {
     Download,
@@ -189,6 +190,22 @@
     </nav>
   </div>
 </header>
+{#snippet attribution()}
+  <div class="attribution">
+    <a href={agreement} target="_blank" rel="noopener noreferrer">
+      <img src={darkPackLogo} width="58" height="58" alt="Dark Pack" />
+    </a>
+    <div>
+      <strong
+        >{t(
+          'Неофициальный фанатский проект World of Darkness.',
+          'Unofficial World of Darkness fan project.',
+        )}</strong
+      >
+      <div lang="en">{copyrightNotice}</div>
+    </div>
+  </div>
+{/snippet}
 <dialog bind:this={about}>
   <button aria-label={t('Закрыть', 'Close')} onclick={() => about.close()}><X /></button>
   <h2>{t('О проекте', 'About')}</h2>
@@ -200,13 +217,16 @@
   </p>
   <p>
     {t(
-      'Неофициальный фанатский проект. Авторы не связаны с Paradox Interactive или White Wolf. Права на Vampire: The Masquerade принадлежат их владельцам.',
-      'An unofficial fan project unaffiliated with Paradox Interactive or White Wolf. Vampire: The Masquerade belongs to its respective owners.',
+      'Авторы не связаны с Paradox Interactive или White Wolf.',
+      'The authors are unaffiliated with Paradox Interactive or White Wolf.',
     )}
   </p>
-  <p lang="en">
-    World of Darkness™ &amp; Vampire: The Masquerade® © Paradox Interactive AB. All rights reserved.
+  <p>
+    <a href={agreement} target="_blank" rel="noopener noreferrer"
+      >{t('Условия Dark Pack', 'Dark Pack Agreement')}</a
+    >
   </p>
+  {@render attribution()}
 </dialog>
 {#if error}<p class="wrap notice" role="alert">
     {t(
@@ -272,7 +292,7 @@
         <div class="select">
           <select aria-label={t('Клан', 'Clan')} bind:value={clan}>
             <option value="">{t('Все кланы', 'All clans')}</option>
-            {#each options as key}<option value={key}>{localize(clans, key)}</option>{/each}
+            {#each options as key (key)}<option value={key}>{localize(clans, key)}</option>{/each}
           </select><ChevronDown />
         </div>
         <div class="select order">
@@ -353,4 +373,5 @@
   <span></span><i class="diamond"></i><span></span><button onclick={() => about.showModal()}
     >{t('О проекте', 'About')}</button
   >
+  {@render attribution()}
 </footer>

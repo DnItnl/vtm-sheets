@@ -67,4 +67,12 @@ npm run e2e
 
 Текущий выпуск рассчитан на работу в одном браузере. Для обмена между устройствами используются файлы. Параллельное редактирование одного листа в нескольких вкладках может привести к потере одной из версий.
 
-Это неофициальный фанатский проект. Уведомление о правообладателях находится в диалоге «О проекте» в [App.svelte](src/App.svelte). Перед публичным выпуском проверьте условия [Dark Pack](https://www.paradoxinteractive.com/games/world-of-darkness/community/dark-pack-agreement).
+## Dark Pack
+
+[<img src="src/lib/dark-pack.png" alt="Dark Pack" width="80">](https://www.paradoxinteractive.com/games/world-of-darkness/community/dark-pack-agreement)
+
+Неофициальный фанатский проект World of Darkness. Авторы не связаны с Paradox Interactive или White Wolf.
+
+Portions of the materials are the copyrights and trademarks of Paradox Interactive AB, and are used with permission. All rights reserved. For more information please visit worldofdarkness.com.
+
+[Условия Dark Pack](https://www.paradoxinteractive.com/games/world-of-darkness/community/dark-pack-agreement) · [Права на код, изображения и шрифты](NOTICE.md)

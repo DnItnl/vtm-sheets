@@ -262,3 +262,25 @@ test('virtues align with disciplines and backgrounds on desktop and mobile', asy
     expect(columns[2]).toEqual(columns[1])
   }
 })
+
+test('Dark Pack notice is available on mobile, in About and in print', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto('/')
+  const footer = page.locator('footer')
+  const logo = footer.getByRole('img', { name: 'Dark Pack' })
+  await expect(logo).toBeVisible()
+  await expect(logo).toHaveJSProperty('naturalWidth', 192)
+  await expect(footer).toContainText('Paradox Interactive AB')
+  await footer.getByRole('button', { name: 'О проекте' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('link', { name: 'Dark Pack', exact: true })).toHaveAttribute(
+    'href',
+    /dark-pack-agreement$/,
+  )
+  await expect(dialog).toContainText('worldofdarkness.com')
+  await dialog.getByRole('button', { name: 'Закрыть' }).click()
+  await page.getByText('Создать персонажа').click()
+  await page.emulateMedia({ media: 'print' })
+  await expect(logo).toBeVisible()
+  await expect(footer.getByRole('button')).toBeHidden()
+})

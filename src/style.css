@@ -546,6 +546,27 @@ dialog p {
   color: var(--muted);
   margin-top: 18px;
 }
+dialog a {
+  text-decoration: underline;
+}
+.attribution {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 550px;
+  margin: 12px auto 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.attribution strong {
+  color: var(--ink);
+}
+.attribution img {
+  display: block;
+  object-fit: contain;
+}
 footer.wrap {
   margin: 54px auto 22px;
   justify-content: center;
@@ -1220,9 +1241,22 @@ h3 {
   .wrap {
     width: 100%;
   }
+  footer.wrap {
+    margin: 2mm auto 0;
+    break-inside: avoid;
+  }
+  .attribution {
+    font-size: 7pt;
+    max-width: 100%;
+    margin: 0;
+  }
+  .attribution img {
+    width: 10mm;
+    height: auto;
+  }
   header,
   .bar,
-  footer.wrap,
+  footer.wrap > :not(.attribution),
   .photo button,
   .custom button:not(.rating button),
   .fixed-virtue,
