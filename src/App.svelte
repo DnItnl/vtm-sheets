@@ -25,9 +25,19 @@
   } from '@lucide/svelte'
   import { createCharacter, type CharacterRecord } from './lib/rules/v20'
   import { repository, recover, download } from './lib/storage'
-  import { clans, localize, t, settings, title, portrait } from './lib/state/locale.svelte'
+  import {
+    clans,
+    localize,
+    t,
+    settings,
+    title,
+    portrait,
+    siteRoot,
+    language,
+  } from './lib/state/locale.svelte'
   import Sheet from './lib/sheets/v20/Sheet.svelte'
 
+  let { guide }: { guide: HTMLDetailsElement } = $props()
   let records = $state<CharacterRecord[]>([])
   let active = $state<CharacterRecord>()
   let ready = $state(false)
@@ -42,7 +52,6 @@
   let sort = $state('date')
   let list = $state(localStorage.getItem('view') === 'list')
   let backupDue = $state(false)
-  let language = $derived(settings.language)
   let filtered = $derived(
     records
       .filter(
@@ -71,10 +80,8 @@
     }),
   )
   $effect(() => {
-    document.documentElement.lang = language
     document.documentElement.classList.toggle('light', settings.light)
     localStorage.setItem('theme', settings.light ? 'light' : 'dark')
-    localStorage.setItem('lang', language)
     localStorage.setItem('view', list ? 'list' : 'grid')
   })
   function route() {
@@ -166,7 +173,9 @@
 <header>
   <div class="wrap">
     <a class="brand" href="#archive"
-      ><img src="./mark.svg" alt="" /><span>Vampire<small>The Masquerade</small></span><b>V20</b></a
+      ><img src={siteRoot + 'mark.svg'} alt="" /><span>Vampire<small>The Masquerade</small></span><b
+        >V20</b
+      ></a
     >
     <nav>
       {#if !active && ready}<button
@@ -174,10 +183,11 @@
           aria-label={t('Резервная копия', 'Back up all')}
           onclick={backup}><Download /><span>{t('Резервная копия', 'Back up all')}</span></button
         ><i></i>{/if}
-      <button
+      <a
         aria-label={t('Переключить на английский', 'Switch to Russian')}
-        onclick={() => (settings.language = language === 'ru' ? 'en' : 'ru')}
-        ><Globe />{language.toUpperCase()}</button
+        hreflang={t('en', 'ru')}
+        href={t('./en/', '../') + (active ? '#' + active.id : '')}
+        ><Globe />{language.toUpperCase()}</a
       >
       <button
         aria-label={t('Сменить тему', 'Change theme')}
@@ -241,6 +251,12 @@
     <div class="hero">
       <div class="wrap">
         <h1>{t('Мои персонажи', 'My characters')}</h1>
+        <p>
+          {t(
+            'Листы персонажей Vampire: The Masquerade V20',
+            'Vampire: The Masquerade V20 character sheets',
+          )}
+        </p>
         <div class="tools">
           <button class="primary" onclick={() => add()}
             ><Plus />{t('Создать персонажа', 'Create character')}</button
@@ -313,11 +329,16 @@
           >
         </div>
       </div>
-      <div class="cards" class:list>
-        {#each filtered as record (record.id)}
+      <div class="cards" class:list data-nosnippet>
+        {#each filtered as record, i (record.id)}
           <article>
             <a href={'#' + record.id}>
-              <img src={portrait(record.data.portrait)} alt="" />
+              <img
+                src={portrait(record.data.portrait)}
+                alt=""
+                loading={i < 3 ? 'eager' : 'lazy'}
+                decoding="async"
+              />
               <b class="edition">V20</b>
               <div class="summary">
                 <h2>{title(record.name)}</h2>
@@ -366,6 +387,7 @@
           </div>
         {/each}
       </div>
+      <div {@attach (node) => node.append(guide)}></div>
     </div>
   </main>
 {/if}

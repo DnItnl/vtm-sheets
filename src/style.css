@@ -226,7 +226,10 @@ nav {
   gap: 6px;
   color: #d4cfd4;
 }
+nav a,
 nav button {
+  min-height: 44px;
+  font-weight: 500;
   gap: 8px;
   font-size: 13px;
 }
@@ -236,6 +239,7 @@ nav i {
   background: #373038;
   margin-inline: 16px;
 }
+header a:hover,
 header button:hover,
 .hero button:hover {
   color: white;
@@ -259,8 +263,14 @@ h1 {
   line-height: 1.02;
   letter-spacing: -0.035em;
 }
+.hero p {
+  margin-top: 8px;
+  color: #e3d4c3;
+  font-size: clamp(13px, 1.3vw, 16px);
+  text-shadow: 0 1px 4px #000;
+}
 .tools {
-  margin-top: 30px;
+  margin-top: 22px;
   gap: 13px;
 }
 .tools button {
@@ -531,6 +541,62 @@ dialog {
 }
 .notice button:last-child {
   margin-left: auto;
+}
+.intro {
+  padding-block: 10vh;
+}
+.intro > p {
+  max-width: 66ch;
+  margin: 20px 0;
+}
+.intro a {
+  color: var(--gold);
+  min-height: 44px;
+}
+#guide {
+  margin-top: 32px;
+  border-block: 1px solid var(--border);
+}
+#guide summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  min-height: 56px;
+  padding-block: 10px;
+  font: 600 clamp(20px, 2.2vw, 26px)/1.2 var(--serif);
+  list-style: none;
+}
+#guide summary::-webkit-details-marker {
+  display: none;
+}
+#guide summary::after {
+  content: '';
+  border: solid var(--gold);
+  border-width: 0 1.5px 1.5px 0;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  transform: rotate(45deg);
+  margin-right: 8px;
+}
+#guide[open] summary::after {
+  transform: rotate(225deg);
+}
+#guide > div {
+  max-width: 76ch;
+  padding: 0 0 24px;
+}
+#guide h2 {
+  font:
+    600 16px/1.4 'Inter Variable',
+    sans-serif;
+  margin: 18px 0 6px;
+  color: var(--gold);
+}
+#guide p {
+  line-height: 1.6;
 }
 dialog {
   width: min(480px, 90%);
@@ -1254,6 +1320,7 @@ h3 {
     width: 10mm;
     height: auto;
   }
+  #guide,
   header,
   .bar,
   footer.wrap > :not(.attribution),

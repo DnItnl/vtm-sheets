@@ -22,6 +22,10 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
+        env:
+          GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+          YANDEX_VERIFICATION: ${{ vars.YANDEX_VERIFICATION }}
+          SITE_URL: ${{ vars.SITE_URL }}
       - run: npx playwright install --with-deps --no-shell chromium
       - run: npm run e2e -- --reporter=list,github
       - uses: actions/upload-pages-artifact@v4

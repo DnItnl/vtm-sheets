@@ -1,9 +1,10 @@
+export const language = document.documentElement.lang === 'en' ? 'en' : 'ru'
+export const siteRoot = language === 'en' ? '../' : './'
 export const settings = $state({
-  language: localStorage.getItem('lang') || 'ru',
   light: localStorage.getItem('theme') === 'light',
 })
 export function t(ru: string, en: string) {
-  return settings.language === 'ru' ? ru : en
+  return language === 'ru' ? ru : en
 }
 export function labels(ru: string, en: string) {
   const english = en.split('|')
@@ -34,7 +35,7 @@ export function localize(dict: Record<string, string>, key: string) {
 }
 export function portrait(value: string) {
   if (value.startsWith('data:')) return value
-  return value ? './portrait-' + value + '.webp' : './city.webp'
+  return siteRoot + (value ? 'portrait-' + value + '.webp' : 'city.webp')
 }
 export function title(name: string) {
   return name.trim() || t('Без имени', 'Unnamed')

@@ -123,7 +123,7 @@
 | --- | --- | --- |
 | IndexedDB | `masquerade`, таблица `characters` | Документы. Версия Dexie 1, первичный ключ `id`, индексы `name`, `edition`, `updatedAt` |
 | localStorage | `v20:pending:<uuid>` | Сериализованный снимок листа, ожидающего записи |
-| localStorage | `theme`, `lang`, `view` | `dark/light`, `ru/en`, `grid/list` |
+| localStorage | `theme`, `view` | `dark/light`, `grid/list`. Язык задаётся адресом страницы. Старый ключ `lang` игнорируется. |
 | localStorage | `backup` | Время инициализации напоминания или последней запущенной выгрузки всего архива в миллисекундах |
 | Cache Storage | Кеш Workbox | Файлы приложения для офлайн-запуска |
 

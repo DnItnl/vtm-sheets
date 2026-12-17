@@ -16,6 +16,8 @@ Portions of the materials are the copyrights and trademarks of Paradox Interacti
 
 Для изображений города, портретов и значков в `public/` в репозитории не указаны источники и условия повторного использования. Соглашение Dark Pack само по себе не подтверждает права на сторонние изображения. Для загружаемых портретов используйте изображения, на которые у вас есть разрешение.
 
+Фон с луной в `scripts/moon.webp` создан для проекта с помощью генератора изображений OpenAI. На карточках в `public/social/` размещены официальный логотип Dark Pack и уведомление Paradox Interactive AB.
+
 ## Шрифты и значки
 
 - [Inter](public/licenses/Inter.txt) и [Cormorant Garamond](public/licenses/Cormorant-Garamond.txt) распространяются по SIL Open Font License 1.1.

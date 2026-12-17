@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 
 async function create(page: Page) {
   await page.goto('/')
-  await page.getByText('Создать персонажа').click()
+  await page.getByRole('button', { name: 'Создать персонажа' }).click()
   await page.getByRole('textbox', { name: 'Имя', exact: true }).fill('Леон')
 }
 
@@ -279,7 +279,7 @@ test('Dark Pack notice is available on mobile, in About and in print', async ({ 
   )
   await expect(dialog).toContainText('worldofdarkness.com')
   await dialog.getByRole('button', { name: 'Закрыть' }).click()
-  await page.getByText('Создать персонажа').click()
+  await page.getByRole('button', { name: 'Создать персонажа' }).click()
   await page.emulateMedia({ media: 'print' })
   await expect(logo).toBeVisible()
   await expect(footer.getByRole('button')).toBeHidden()
