@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../state/locale.svelte'
   import { healthLevels, damageTypes, penalties } from '../sheets/v20/labels'
   let { health = $bindable() }: { health: number[] } = $props()
   const levels = $derived(healthLevels())
@@ -13,15 +14,18 @@
   </svg>
 {/snippet}
 
-{#each levels as level, i (level)}
-  <button
-    class="wound"
-    aria-label={level + ' ' + damage[health[i]]}
-    onclick={() => (health[i] = (health[i] + 1) % 4)}
-  >
-    {level}<small>{penalties[i]}</small>{@render mark(health[i])}
-  </button>
-{/each}
+<div class="health-levels">
+  <h3>{t('Здоровье', 'Health')}</h3>
+  {#each levels as level, i (level)}
+    <button
+      class="wound"
+      aria-label={level + ' ' + damage[health[i]]}
+      onclick={() => (health[i] = (health[i] + 1) % 4)}
+    >
+      {level}<small>{penalties[i]}</small>{@render mark(health[i])}
+    </button>
+  {/each}
+</div>
 <small class="damage-legend">
   {#each damage.slice(1) as label, i (label)}
     <span>{@render mark(i + 1)}{label}</span>

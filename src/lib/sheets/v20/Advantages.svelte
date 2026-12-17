@@ -49,8 +49,10 @@
           <select aria-label={pair.join(' / ')} bind:value={data[key]}
             ><option value={false}>{pair[0]}</option><option value={true}>{pair[1]}</option></select
           >
-          <span class="paper">{label}</span>
-        {:else}<span>{label}</span>{/if}
+        {:else}
+          <span class="fixed-virtue">{label}</span>
+        {/if}
+        <span class="paper">{label}</span>
         <DotRating {label} bind:value={data.virtues[i]} />
       </div>
     {/each}

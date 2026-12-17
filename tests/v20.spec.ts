@@ -58,10 +58,18 @@ test('JSON round trip, collisions and atomic rejection', async ({ page }) => {
   await expect(cards).toHaveCount(4)
   const total = await cards.count()
   const upload = page.locator('input[type=file]')
-  await upload.setInputFiles({ name: 'record.json', mimeType: 'application/json', buffer })
+  await upload.setInputFiles({
+    name: 'record.json',
+    mimeType: 'application/json',
+    buffer,
+  })
   await expect(cards).toHaveCount(total + 1)
   const invalid = Buffer.from(JSON.stringify([JSON.parse(buffer.toString()), {}]))
-  await upload.setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: invalid })
+  await upload.setInputFiles({
+    name: 'bad.json',
+    mimeType: 'application/json',
+    buffer: invalid,
+  })
   await expect(page.getByText(/Ошибка импорта/)).toBeVisible()
   await page.reload()
   await expect(cards).toHaveCount(total + 1)
@@ -98,23 +106,32 @@ test('mobile search, filter, copy and delete', async ({ page }) => {
 test('theme, temporary willpower, virtues, experience and notes persist', async ({ page }) => {
   await create(page)
   await page.getByLabel('Сменить тему').click()
-  await page.getByLabel('Постоянная воля 6', { exact: true }).click()
-  await page.getByLabel('Временная воля 5', { exact: true }).click()
-  await page.getByLabel('Постоянная воля 3', { exact: true }).click()
+  await page.getByRole('button', { name: 'Постоянная воля 6' }).click()
+  await page.getByRole('button', { name: 'Временная воля 5' }).click()
+  await page.getByRole('button', { name: 'Постоянная воля 3' }).click()
   await page.getByLabel('Совесть / Убеждённость').selectOption({ label: 'Убеждённость' })
   await page.getByRole('spinbutton', { name: 'Всего' }).fill('42')
   await page.getByRole('spinbutton', { name: 'Потрачено' }).fill('13')
   await page.getByLabel('Ритуалы').fill('Обряд')
+  await page.getByLabel('Предметы').fill('Ключи\nБлокнот')
   await page.getByLabel('Клан', { exact: true }).fill('Бруха')
   await expect(page.getByText('Сохранено')).toBeVisible()
   await page.reload()
   await expect(page.locator('html')).toHaveClass('light')
-  await expect(page.getByText('Сила воли · 3 / 3')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Постоянная воля 3' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(page.getByRole('button', { name: 'Временная воля 3' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
   await expect(page.getByLabel('Убеждённость 1', { exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
   )
   await expect(page.getByText('29', { exact: true })).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Предметы' })).toHaveValue('Ключи\nБлокнот')
   await expect(page.getByRole('textbox', { name: 'Ритуалы' })).toHaveValue('Обряд')
   await page.getByRole('link', { name: 'Персонажи' }).click()
   await expect(page.locator('article').first()).toContainText('Бруха')
@@ -203,13 +220,45 @@ test('mobile sheet keeps three columns and edits ratings from the full trait row
   const strength = page.getByRole('combobox', { name: 'Сила', exact: true })
   await strength.selectOption({ label: '4' })
   await expect(strength).toHaveValue('4')
-  await page.getByRole('combobox', { name: 'Постоянная воля' }).selectOption({ label: '6' })
-  await page.getByRole('combobox', { name: 'Временная воля' }).selectOption({ label: '5' })
-  await page.getByRole('combobox', { name: 'Постоянная воля' }).selectOption({ label: '3' })
+  await page.getByRole('combobox', { name: 'Постоянная воля' }).selectOption('6')
+  await page.getByRole('combobox', { name: 'Временная воля' }).selectOption('5')
+  await page.getByRole('combobox', { name: 'Постоянная воля' }).selectOption('3')
   await expect(page.getByRole('combobox', { name: 'Временная воля' })).toHaveValue('3')
+  await expect(page.locator('.will .square .marks .filled')).toHaveCount(3)
+  await expect(page.locator('.will .square .marks .unavailable')).toHaveCount(7)
   await page.setViewportSize({ width: 1280, height: 800 })
   await expect(page.getByRole('button', { name: 'Сила 4', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
   )
+})
+
+test('virtues align with disciplines and backgrounds on desktop and mobile', async ({ page }) => {
+  await create(page)
+  const panel = page.locator('.advantages')
+  for (const button of await panel.locator('.add').all()) {
+    for (let i = 0; i < 3; i++) await button.click()
+  }
+  await expect(panel.locator('.fixed-virtue')).toHaveText('Смелость')
+  await page.evaluate(() => document.fonts.ready)
+  for (const width of [1280, 360]) {
+    await page.setViewportSize({ width, height: 800 })
+    const columns = await panel.locator(':scope > div').evaluateAll((groups) =>
+      groups.map((group) =>
+        Array.from(group.querySelectorAll('.custom'), (row) => {
+          const field = row.firstElementChild!.getBoundingClientRect()
+          const rating = row.querySelector('.rating, .compact-rating')!
+          const visible = rating.clientHeight ? rating : row.querySelector('.compact-rating')!
+          return [
+            field.top,
+            field.height,
+            visible.getBoundingClientRect().top,
+            row.getBoundingClientRect().bottom,
+          ]
+        }),
+      ),
+    )
+    expect(columns[2]).toEqual(columns[0])
+    expect(columns[2]).toEqual(columns[1])
+  }
 })

@@ -53,7 +53,8 @@ const commonFields = {
   xp: score(999999),
   spent: score(999999),
 }
-export const V20Data = z.strictObject({ ...commonFields, age: text, role: text }).refine((d) => {
+const profileV2 = z.strictObject({ ...commonFields, age: text, role: text })
+export const V20Data = profileV2.extend({ items: text }).refine((d) => {
   const { pool, trait } = limits(d.generation)
   return (
     d.blood <= pool &&
@@ -72,8 +73,9 @@ const metadata = {
   updatedAt: timestamp,
 }
 export const characterSchema = z.discriminatedUnion('edition', [
-  z.strictObject({ ...metadata, schemaVersion: z.literal(2), data: V20Data }),
+  z.strictObject({ ...metadata, schemaVersion: z.literal(3), data: V20Data }),
 ])
+const recordV2 = z.strictObject({ ...metadata, schemaVersion: z.literal(2), data: profileV2 })
 const legacyRecord = z.strictObject({
   ...metadata,
   schemaVersion: z.literal(1),
@@ -81,13 +83,23 @@ const legacyRecord = z.strictObject({
 })
 
 export function migrate(input: unknown): CharacterRecord {
-  if (input && typeof input === 'object' && 'schemaVersion' in input && input.schemaVersion === 1) {
+  if (!input || typeof input !== 'object' || !('schemaVersion' in input))
+    return characterSchema.parse(input)
+  if (input.schemaVersion === 2) {
+    const record = recordV2.parse(input)
+    return characterSchema.parse({
+      ...record,
+      schemaVersion: 3,
+      data: { ...record.data, items: '' },
+    })
+  }
+  if (input.schemaVersion === 1) {
     const { data, ...record } = legacyRecord.parse(input)
     const { chronicle, concept, ...fields } = data
     const notes = chronicle
       ? [fields.notes, 'Хроника: ' + chronicle].filter(Boolean).join('\n\n')
       : fields.notes
-    return characterSchema.parse({
+    return migrate({
       ...record,
       schemaVersion: 2,
       data: { ...fields, age: '', role: concept, notes },
@@ -102,7 +114,7 @@ export function createCharacter(name = ''): CharacterRecord {
   return {
     id: crypto.randomUUID(),
     edition: 'v20',
-    schemaVersion: 2,
+    schemaVersion: 3,
     name,
     createdAt: now,
     updatedAt: now,
@@ -133,6 +145,7 @@ export function createCharacter(name = ''): CharacterRecord {
       flaws: '',
       rituals: '',
       weakness: '',
+      items: '',
       notes: '',
       xp: 0,
       spent: 0,

@@ -100,7 +100,7 @@ function status(data: Data): Content {
   const max = limits(data.generation)
   const rows = [
     [data.path ? t('Путь', 'Path') : t('Человечность', 'Humanity'), data.humanity + ' / 10'],
-    [t('Сила воли', 'Willpower'), data.currentWill + ' / ' + data.willpower],
+    [t('Сила воли', 'Willpower'), data.willpower + ' / ' + data.currentWill],
     [t('Запас крови', 'Blood pool'), data.blood + ' / ' + max.pool],
   ]
   return {
@@ -111,6 +111,15 @@ function status(data: Data): Content {
           {
             stack: [
               { text: label },
+              ...(i === 1
+                ? [
+                    {
+                      text: t('Постоянная / Временная', 'Permanent / Temporary'),
+                      color: muted,
+                      fontSize: 9,
+                    },
+                  ]
+                : []),
               ...(i === 0 && data.path
                 ? [{ ...wrapped(localize(paths, data.path)), color: muted }]
                 : []),

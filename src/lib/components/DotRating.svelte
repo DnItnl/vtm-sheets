@@ -4,21 +4,18 @@
     value = $bindable(),
     max = 5,
     min = 0,
-    square = false,
     cap = max,
-    change,
+    square = false,
   }: {
     label: string
     value: number
     max?: number
     min?: number
-    square?: boolean
     cap?: number
-    change?: (n: number) => void
+    square?: boolean
   } = $props()
   function set(n: number) {
     value = Math.max(min, n === value ? n - 1 : n)
-    change?.(value)
   }
 </script>
 
@@ -36,7 +33,7 @@
 <div class={['compact-rating', { square }]}>
   <div class="marks" aria-hidden="true">
     {#each Array(max) as _, i (i)}
-      <i class={{ filled: i < value }}></i>
+      <i class={{ filled: i < value, unavailable: i >= cap }}></i>
     {/each}
   </div>
   <select aria-label={label} {value} onchange={(event) => set(Number(event.currentTarget.value))}>
@@ -76,6 +73,9 @@
     }
     .square i {
       border-radius: 2px;
+    }
+    .unavailable {
+      opacity: 0.25;
     }
     .filled {
       background: var(--accent);

@@ -87,6 +87,11 @@
     }
   }
 
+  function setWillpower(value: number) {
+    data.willpower = value
+    data.currentWill = Math.min(data.currentWill, value)
+  }
+
   function xp(key: 'spent' | 'xp', n: number) {
     data[key] = Math.max(0, Math.min(999999, Math.floor(n) || 0))
     data.spent = Math.min(data.xp, data.spent)
@@ -218,25 +223,22 @@
         </div>
       </div>
       <div class="will">
-        <h3>{t('Сила воли', 'Willpower')} <span>· {data.currentWill} / {data.willpower}</span></h3>
-        <small>{t('Постоянная', 'Permanent')}</small>
+        <h3>{t('Сила воли', 'Willpower')} <span>· {data.willpower} / {data.currentWill}</span></h3>
+        <small>{t('Постоянная / Временная', 'Permanent / Temporary')}</small>
         <DotRating
           label={t('Постоянная воля', 'Permanent willpower')}
-          bind:value={data.willpower}
           max={10}
-          change={(n) => (data.currentWill = Math.min(data.currentWill, n))}
+          bind:value={() => data.willpower, setWillpower}
         />
-        <small>{t('Временная', 'Temporary')}</small>
         <DotRating
           square
           label={t('Временная воля', 'Temporary willpower')}
-          bind:value={data.currentWill}
           max={10}
           cap={data.willpower}
+          bind:value={data.currentWill}
         />
       </div>
       <div class="health">
-        <h3>{t('Здоровье', 'Health')}</h3>
         <DamageTrack bind:health={data.health} />
       </div>
     </div>

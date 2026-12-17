@@ -37,7 +37,7 @@ describe('V20', () => {
   })
   it('upgrades v1 sheets without losing the old concept or chronicle', () => {
     const current = createCharacter('Алекс')
-    const { age, role, ...fields } = current.data
+    const { age, role, items, ...fields } = current.data
     const old = {
       ...current,
       schemaVersion: 1,
@@ -50,6 +50,13 @@ describe('V20', () => {
     })
     expect(migrate(upgraded)).toEqual(upgraded)
     expect(() => migrate({ ...old, data: { ...old.data, blood: 50 } })).toThrow()
+  })
+  it('migrates v2 sheets with empty items and preserves edited inventory', () => {
+    const current = createCharacter()
+    const { items, ...data } = current.data
+    expect(migrate({ ...current, schemaVersion: 2, data })).toEqual(current)
+    current.data.items = 'Ключи\nБлокнот'
+    expect(migrate(JSON.parse(JSON.stringify(current)))).toEqual(current)
   })
   it('round trips and rejects incompatible data', () => {
     for (const c of [...examples(), createCharacter()]) {
@@ -65,7 +72,7 @@ describe('V20', () => {
           false,
         )
       }
-      expect(characterSchema.safeParse({ ...c, schemaVersion: 3 }).success).toBe(false)
+      expect(characterSchema.safeParse({ ...c, schemaVersion: 4 }).success).toBe(false)
     }
   })
 })
