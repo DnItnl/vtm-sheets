@@ -284,3 +284,25 @@ test('Dark Pack notice is available on mobile, in About and in print', async ({ 
   await expect(logo).toBeVisible()
   await expect(footer.getByRole('button')).toBeHidden()
 })
+
+test('Russian ability rows match the sheet and keep the original V20 ratings', async ({ page }) => {
+  await create(page)
+  const labels = [
+    'Атлетика|Бдительность|Драка|Запугивание|Красноречие|Лидерство|Уличное чутьё|Хитрость|Шестое чувство|Эмпатия',
+    'Вождение|Воровство|Выживание|Исполнение|Обр. с животными|Ремесло|Скрытность|Стрельба|Фехтование|Этикет',
+    'Гум. науки|Ест. науки|Законы|Информатика|Медицина|Оккультизм|Политика|Расследование|Финансы|Электроника',
+  ]
+  await expect(page.locator('.traits:not(.attributes) .trait > span')).toHaveText(
+    labels.flatMap((group) => group.split('|')),
+  )
+  for (const name of ['Шестое чувство 4', 'Воровство 2', 'Ест. науки 3']) {
+    await page.getByRole('button', { name, exact: true }).click()
+  }
+  await page.getByLabel('Переключить на английский').click()
+  for (const name of ['Awareness 4', 'Larceny 2', 'Science 3']) {
+    await expect(page.getByRole('button', { name, exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  }
+})

@@ -1,7 +1,7 @@
-import { t, roles, archetypes } from '../../state/locale.svelte'
+import { language, t, roles, archetypes } from '../../state/locale.svelte'
 
 export function traitGroups(attributes: boolean) {
-  return attributes
+  const groups = attributes
     ? [
         t('Физические|Сила|Ловкость|Выносливость', 'Physical|Strength|Dexterity|Stamina'),
         t(
@@ -12,18 +12,27 @@ export function traitGroups(attributes: boolean) {
       ]
     : [
         t(
-          'Таланты|Бдительность|Атлетика|Осведомлённость|Драка|Эмпатия|Экспрессия|Запугивание|Лидерство|Знание улиц|Хитрость',
+          'Таланты|Бдительность|Атлетика|Шестое чувство|Драка|Эмпатия|Красноречие|Запугивание|Лидерство|Уличное чутьё|Хитрость',
           'Talents|Alertness|Athletics|Awareness|Brawl|Empathy|Expression|Intimidation|Leadership|Streetwise|Subterfuge',
         ),
         t(
-          'Навыки|Знание животных|Ремёсла|Вождение|Этикет|Стрельба|Кража|Фехтование|Исполнение|Скрытность|Выживание',
+          'Навыки|Обр. с животными|Ремесло|Вождение|Этикет|Стрельба|Воровство|Фехтование|Исполнение|Скрытность|Выживание',
           'Skills|Animal Ken|Crafts|Drive|Etiquette|Firearms|Larceny|Melee|Performance|Stealth|Survival',
         ),
         t(
-          'Знания|Гуманитарные науки|Компьютеры|Финансы|Расследование|Право|Медицина|Оккультизм|Политика|Наука|Технологии',
+          'Знания|Гум. науки|Информатика|Финансы|Расследование|Законы|Медицина|Оккультизм|Политика|Ест. науки|Электроника',
           'Knowledges|Academics|Computer|Finance|Investigation|Law|Medicine|Occult|Politics|Science|Technology',
         ),
       ]
+  return groups.map((group, column) => {
+    const [title, ...labels] = group.split('|')
+    // Keep the original JSON slot when sorting the Russian sheet for display.
+    const traits = labels.map((label, i) => ({ label, index: column * labels.length + i }))
+    if (!attributes && language === 'ru') {
+      traits.sort((a, b) => a.label.localeCompare(b.label, 'ru'))
+    }
+    return { title, traits }
+  })
 }
 export function profileFields() {
   return [

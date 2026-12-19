@@ -77,13 +77,12 @@ function ratings(group: string, items: { name: string; value: number }[]): Conte
 }
 
 function traits(attributes: boolean, values: number[]): Content {
-  const columns = traitGroups(attributes).map((group, column) => {
-    const [label, ...names] = group.split('|')
-    return ratings(
-      label,
-      names.map((name, index) => ({ name, value: values[column * names.length + index] })),
-    )
-  })
+  const columns = traitGroups(attributes).map(({ title, traits }) =>
+    ratings(
+      title,
+      traits.map(({ label, index }) => ({ name: label, value: values[index] })),
+    ),
+  )
   return { columns, columnGap: 18 }
 }
 

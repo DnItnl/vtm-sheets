@@ -11,14 +11,13 @@
 
 <div class={['grid traits', { attributes }]}>
   {#each groups as group, column (column)}
-    {@const labels = group.split('|')}
     <div>
-      <h3>{labels[0]}</h3>
-      {#each labels.slice(1) as label, i (i)}
+      <h3>{group.title}</h3>
+      {#each group.traits as { label, index } (index)}
         <div class="trait">
           <span>{label}</span><DotRating
             {label}
-            bind:value={values[column * (labels.length - 1) + i]}
+            bind:value={values[index]}
             {max}
             min={attributes ? 1 : 0}
           />
