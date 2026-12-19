@@ -3,6 +3,7 @@ import pdfMake from 'pdfmake/build/pdfmake'
 import type { CanvasElement, Column, Content, TDocumentDefinitions } from 'pdfmake/interfaces'
 import regular from 'pdfmake/fonts/Roboto/Roboto-Regular.ttf?inline'
 import medium from 'pdfmake/fonts/Roboto/Roboto-Medium.ttf?inline'
+import { listLines } from '../../rules/v20/listLines'
 import { limits, type CharacterRecord, type Data } from '../../rules/v20'
 import { clans, localize, paths, portrait, powers, t, title } from '../../state/locale.svelte'
 import {
@@ -288,18 +289,19 @@ export async function characterPdf({ name, data }: CharacterRecord) {
         ],
         columnGap: 18,
       },
-      ...noteFields().flatMap(([key, label]): Content[] =>
-        data[key]
-          ? [
-              heading(label),
-              {
-                ...wrapped(data[key], 50),
-                fontSize: 10,
-                lineHeight: 1.22,
-              },
-            ]
-          : [],
-      ),
+      ...noteFields().flatMap(([key, label]): Content[] => {
+        const value = data[key]
+        if (!value.trim()) return []
+        const content =
+          key === 'notes'
+            ? wrapped(value, 50)
+            : {
+                ul: listLines(value)
+                  .filter((line) => line.trim())
+                  .map((line) => wrapped(line, 50)),
+              }
+        return [heading(label), { ...content, fontSize: 10, lineHeight: 1.22 }]
+      }),
     ],
   }
   return pdfMake.createPdf(doc).getBlob()

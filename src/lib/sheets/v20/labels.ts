@@ -47,7 +47,7 @@ export function noteFields() {
   return [
     ['merits', t('Достоинства', 'Merits')],
     ['flaws', t('Недостатки', 'Flaws')],
-    ['weakness', t('Слабость', 'Weakness')],
+    ['weakness', t('Слабости', 'Weaknesses')],
     ['rituals', t('Ритуалы', 'Rituals')],
     ['items', t('Предметы', 'Items')],
     ['notes', t('Заметки', 'Notes')],

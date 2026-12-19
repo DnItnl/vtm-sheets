@@ -10,6 +10,7 @@
   import Choice from '../../components/Choice.svelte'
   import DotRating from '../../components/DotRating.svelte'
   import DamageTrack from '../../components/DamageTrack.svelte'
+  import TextList from '../../components/TextList.svelte'
   import Traits from './Traits.svelte'
   import Advantages from './Advantages.svelte'
   let { character }: { character: CharacterRecord } = $props()
@@ -276,11 +277,15 @@
   <Section name={t('Дополнительно', 'Details')}>
     <div class="notes">
       {#each noteFields() as [key, label] (key)}
-        <label
-          >{label}<textarea rows={key === 'notes' ? 6 : 3} bind:value={data[key]}></textarea><span
-            class="paper">{data[key]}</span
-          ></label
-        >
+        {#if key === 'notes'}
+          <label
+            >{label}<textarea rows="6" bind:value={data.notes}></textarea><span class="paper"
+              >{data.notes}</span
+            ></label
+          >
+        {:else}
+          <TextList {label} bind:value={data[key]} />
+        {/if}
       {/each}
     </div>
   </Section>

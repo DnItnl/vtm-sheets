@@ -112,8 +112,10 @@ test('theme, temporary willpower, virtues, experience and notes persist', async 
   await page.getByLabel('Совесть / Убеждённость').selectOption({ label: 'Убеждённость' })
   await page.getByRole('spinbutton', { name: 'Всего' }).fill('42')
   await page.getByRole('spinbutton', { name: 'Потрачено' }).fill('13')
-  await page.getByLabel('Ритуалы').fill('Обряд')
-  await page.getByLabel('Предметы').fill('Ключи\nБлокнот')
+  await page.getByRole('button', { name: 'Добавить строку в Ритуалы' }).click()
+  await page.getByRole('textbox', { name: 'Ритуалы 1' }).fill('Обряд')
+  await page.getByRole('button', { name: 'Добавить строку в Предметы' }).click()
+  await page.getByRole('textbox', { name: 'Предметы 1' }).fill('Ключи\nБлокнот')
   await page.getByLabel('Клан', { exact: true }).fill('Бруха')
   await expect(page.getByText('Сохранено')).toBeVisible()
   await page.reload()
@@ -131,7 +133,8 @@ test('theme, temporary willpower, virtues, experience and notes persist', async 
     'true',
   )
   await expect(page.getByText('29', { exact: true })).toBeVisible()
-  await expect(page.getByRole('textbox', { name: 'Предметы' })).toHaveValue('Ключи\nБлокнот')
+  await expect(page.getByRole('textbox', { name: 'Предметы 1' })).toHaveValue('Ключи')
+  await expect(page.getByRole('textbox', { name: 'Предметы 2' })).toHaveValue('Блокнот')
   await expect(page.getByRole('textbox', { name: 'Ритуалы' })).toHaveValue('Обряд')
   await page.getByRole('link', { name: 'Персонажи' }).click()
   await expect(page.locator('article').first()).toContainText('Бруха')
@@ -168,6 +171,8 @@ test('preview opens the latest sheet in a separate PDF tab offline', async ({ pa
   }
 
   expect(await preview('Леон')).toBe(1)
+  await page.getByRole('button', { name: 'Добавить строку в Предметы' }).click()
+  await page.getByRole('textbox', { name: 'Предметы 1' }).fill('Карта\nКомпас')
   await page
     .getByRole('textbox', { name: 'Заметки' })
     .fill('Длинная запись в дневнике.\n'.repeat(120))
@@ -305,4 +310,31 @@ test('Russian ability rows match the sheet and keep the original V20 ratings', a
       'true',
     )
   }
+})
+
+test('detail lists add and remove separate rows on mobile and print without controls', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await create(page)
+  const names = ['Достоинства', 'Недостатки', 'Слабости', 'Ритуалы', 'Предметы']
+  for (const name of names) {
+    const list = page.getByRole('group', { name, exact: true })
+    const add = list.getByRole('button', { name: /Добавить/ })
+    await add.click()
+    await list.getByRole('textbox').fill('Первый')
+    await add.click()
+    await list.getByRole('textbox').last().fill('Второй')
+    await list.getByRole('button', { name: /Удалить строку 1/ }).click()
+    await expect(list.getByRole('textbox')).toHaveValue('Второй')
+  }
+  await expect(page.getByText('Сохранено')).toBeVisible()
+  await page.reload()
+  for (const name of names) {
+    await expect(page.getByRole('textbox', { name: name + ' 1' })).toHaveValue('Второй')
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.locator('.notes li:visible')).toHaveCount(5)
+  await expect(page.locator('.notes button:visible')).toHaveCount(0)
 })
