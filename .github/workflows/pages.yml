@@ -23,7 +23,7 @@ jobs:
       - run: npm test
       - run: npm run build
         env:
-          GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+          GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION || (github.repository == 'DnItnl/vtm-sheets' && 'MYhE5KQpQkOO2GUyGMghcO5tyNkd8SZYcTva-AZBK4E') || '' }}
           YANDEX_VERIFICATION: ${{ vars.YANDEX_VERIFICATION }}
           SITE_URL: ${{ vars.SITE_URL }}
       - run: npx playwright install --with-deps --no-shell chromium

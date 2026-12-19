@@ -23,7 +23,7 @@
 
 ## Что меняется при сборке
 
-- [scripts/site.ts](../scripts/site.ts) формирует title, description, [локализованные ссылки](https://developers.google.com/search/docs/specialty/international/localized-versions), [Open Graph](https://ogp.me/), Twitter Cards, JSON-LD WebApplication, манифесты и XML. При отсутствии кодов проверки соответствующие метатеги пропускаются.
+- [scripts/site.ts](../scripts/site.ts) формирует title, description, [локализованные ссылки](https://developers.google.com/search/docs/specialty/international/localized-versions), [Open Graph](https://ogp.me/), Twitter Cards, JSON-LD WebApplication, манифесты и XML. Для DnItnl/vtm-sheets в pages.yml указан публичный код Google. Переменная GOOGLE_SITE_VERIFICATION имеет приоритет. Для полного удаления тега уберите и переменную, и резервный код из workflow.
 - В [index.html](../index.html) и [en/index.html](../en/index.html) редактируются введение и справка. Сохраняйте `lang`, идентификаторы `app` и `guide`. Проверьте обе страницы с JavaScript и без него.
 - Для смены адреса задайте `SITE_URL` в Actions с протоколом HTTPS и завершающим слешем. Это меняет абсолютные ссылки в сборке. Домен и DNS настраиваются отдельно. Перед сменой хоста сохраните резервную копию JSON, поскольку другой домен получает отдельную IndexedDB.
 - Карточки [RU](../public/social/v20-ru.jpg) и [EN](../public/social/v20-en.jpg) размером 1200 × 630 собираются из [шаблона](../scripts/social-cards.mjs), фона, локальных шрифтов и логотипа. После установки Chromium выполните `npm run social`, проверьте обе картинки и зафиксируйте JPEG вместе с изменениями. Обычная сборка использует готовые файлы. Превью в мессенджерах может оставаться в их кеше.
