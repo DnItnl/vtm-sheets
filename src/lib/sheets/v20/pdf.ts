@@ -5,7 +5,16 @@ import regular from 'pdfmake/fonts/Roboto/Roboto-Regular.ttf?inline'
 import medium from 'pdfmake/fonts/Roboto/Roboto-Medium.ttf?inline'
 import { listLines } from '../../rules/v20/listLines'
 import { limits, type CharacterRecord, type Data } from '../../rules/v20'
-import { clans, localize, paths, portrait, powers, t, title } from '../../state/locale.svelte'
+import {
+  clans,
+  localize,
+  paths,
+  portrait,
+  powers,
+  settings,
+  t,
+  title,
+} from '../../state/locale.svelte'
 import {
   damageTypes,
   healthLevels,
@@ -21,8 +30,24 @@ pdfMake.addVirtualFileSystem({
   'Roboto-Medium.ttf': medium.split(',')[1],
 })
 
-const wine = '#8b1830'
-const muted = '#665960'
+const lightPalette = {
+  paper: '#ffffff',
+  ink: '#261d21',
+  wine: '#8b1830',
+  muted: '#665960',
+  stripe: '#f6f3f3',
+  rule: '#e3dcde',
+  wound: '#f8eaed',
+}
+const darkPalette = {
+  paper: '#141318',
+  ink: '#f5efe9',
+  wine: '#ff8495',
+  muted: '#c3bcc6',
+  stripe: '#222127',
+  rule: '#49434c',
+  wound: '#43232c',
+}
 
 // pdfmake accepts JPEG or PNG. Convert the local WebP without sending it anywhere.
 async function portraitImage(value: string): Promise<Content[]> {
@@ -40,157 +65,164 @@ async function portraitImage(value: string): Promise<Content[]> {
   return [{ image: canvas.toDataURL('image/jpeg', 0.9), width: 86 }]
 }
 
-function heading(text: string): Content {
-  return { text, bold: true, fontSize: 13, color: wine, margin: [0, 10, 0, 4] }
-}
-
 // Let long unbroken text wrap even in narrow columns.
 function wrapped(text: string, threshold = 16) {
   const longWord = text.split(/\s+/).some((word) => word.length >= threshold)
   return { text, wordBreak: longWord ? ('break-all' as const) : ('normal' as const) }
 }
 
-function ratings(group: string, items: { name: string; value: number }[]): Content {
-  return {
-    table: {
-      widths: ['*', 16],
-      headerRows: 1,
-      body: [
-        [{ text: group, bold: true, fontSize: 10, colSpan: 2 }, ''],
-        ...items.map(({ name, value }) => [
-          wrapped(name || '—'),
-          {
-            text: String(value),
-            alignment: 'right' as const,
-            bold: true,
-            color: value ? wine : muted,
-          },
-        ]),
-        ...(items.length ? [] : [['—', '']]),
-      ],
-    },
-    layout: {
-      hLineWidth: () => 0,
-      vLineWidth: () => 0,
-      fillColor: (row) => (row % 2 === 1 ? '#f6f3f3' : null),
-    },
+function layout({ wine, muted, stripe, rule, wound }: typeof lightPalette) {
+  function heading(text: string): Content {
+    return { text, bold: true, fontSize: 13, color: wine, margin: [0, 10, 0, 4] }
   }
-}
 
-function traits(attributes: boolean, values: number[]): Content {
-  const columns = traitGroups(attributes).map(({ title, traits }) =>
-    ratings(
-      title,
-      traits.map(({ label, index }) => ({ name: label, value: values[index] })),
-    ),
-  )
-  return { columns, columnGap: 18 }
-}
-
-function field(label: string, value: string): Content {
-  return {
-    stack: [
-      { text: label, color: muted, fontSize: 8 },
-      { ...wrapped(value || '—'), bold: true, fontSize: 10 },
-    ],
-    margin: [0, 0, 0, 5],
-  }
-}
-
-function status(data: Data): Content {
-  const max = limits(data.generation)
-  const rows = [
-    [data.path ? t('Путь', 'Path') : t('Человечность', 'Humanity'), data.humanity + ' / 10'],
-    [t('Сила воли', 'Willpower'), data.willpower + ' / ' + data.currentWill],
-    [t('Запас крови', 'Blood pool'), data.blood + ' / ' + max.pool],
-  ]
-  return {
-    stack: [
-      heading(t('Состояние', 'Status')),
-      ...rows.map(([label, value], i): Content => ({
-        columns: [
-          {
-            stack: [
-              { text: label },
-              ...(i === 1
-                ? [
-                    {
-                      text: t('Постоянная / Временная', 'Permanent / Temporary'),
-                      color: muted,
-                      fontSize: 9,
-                    },
-                  ]
-                : []),
-              ...(i === 0 && data.path
-                ? [{ ...wrapped(localize(paths, data.path)), color: muted }]
-                : []),
-            ],
-          },
-          { text: value, width: 54, bold: true, color: wine, alignment: 'right' },
+  function ratings(group: string, items: { name: string; value: number }[]): Content {
+    return {
+      table: {
+        widths: ['*', 16],
+        headerRows: 1,
+        body: [
+          [{ text: group, bold: true, fontSize: 10, colSpan: 2 }, ''],
+          ...items.map(({ name, value }) => [
+            wrapped(name || '—'),
+            {
+              text: String(value),
+              alignment: 'right' as const,
+              bold: true,
+              color: value ? wine : muted,
+            },
+          ]),
+          ...(items.length ? [] : [['—', '']]),
         ],
-        margin: [0, 6, 0, 6],
-        fontSize: 11,
-      })),
-    ],
-  }
-}
-
-// Vector marks keep the damage symbols legible with any PDF viewer or printer.
-function damageBox(type: number): CanvasElement[] {
-  const marks: CanvasElement[] = [
-    {
-      type: 'rect',
-      x: 0.5,
-      y: 0.5,
-      w: 10,
-      h: 10,
-      lineColor: type ? wine : '#aa9fa3',
-      lineWidth: 0.9,
-    },
-  ]
-  function stroke(x1: number, y1: number, x2: number, y2: number) {
-    marks.push({ type: 'line', x1, y1, x2, y2, lineWidth: 1.35, lineColor: wine })
-  }
-  if (type >= 1) stroke(1, 10, 10, 1)
-  if (type >= 2) stroke(1, 1, 10, 10)
-  if (type === 3) {
-    stroke(5.5, 1, 5.5, 10)
-    stroke(1, 5.5, 10, 5.5)
-  }
-  return marks
-}
-
-function healthTrack(health: number[]): Column {
-  const types = damageTypes()
-  return {
-    width: 290,
-    stack: [
-      heading(t('Здоровье', 'Health')),
-      {
-        table: {
-          widths: [12, '*', 28, 102],
-          body: healthLevels().map((level, i) => {
-            const type = health[i]
-            return [
-              { canvas: damageBox(type) },
-              { text: level, bold: !!type },
-              { text: penalties[i], alignment: 'center', color: type ? wine : muted },
-              { text: type ? types[type] : '', bold: true, color: wine },
-            ]
-          }),
-        },
-        layout: {
-          vLineWidth: () => 0,
-          hLineWidth: () => 0.5,
-          hLineColor: () => '#e3dcde',
-          fillColor: (row) => (health[row] ? '#f8eaed' : null),
-        },
       },
-    ],
+      layout: {
+        hLineWidth: () => 0,
+        vLineWidth: () => 0,
+        fillColor: (row) => (row % 2 === 1 ? stripe : null),
+      },
+    }
   }
+
+  function traits(attributes: boolean, values: number[]): Content {
+    const columns = traitGroups(attributes).map(({ title, traits }) =>
+      ratings(
+        title,
+        traits.map(({ label, index }) => ({ name: label, value: values[index] })),
+      ),
+    )
+    return { columns, columnGap: 18 }
+  }
+
+  function field(label: string, value: string): Content {
+    return {
+      stack: [
+        { text: label, color: muted, fontSize: 8 },
+        { ...wrapped(value || '—'), bold: true, fontSize: 10 },
+      ],
+      margin: [0, 0, 0, 5],
+    }
+  }
+
+  function status(data: Data): Content {
+    const max = limits(data.generation)
+    const rows = [
+      [data.path ? t('Путь', 'Path') : t('Человечность', 'Humanity'), data.humanity + ' / 10'],
+      [t('Сила воли', 'Willpower'), data.willpower + ' / ' + data.currentWill],
+      [t('Запас крови', 'Blood pool'), data.blood + ' / ' + max.pool],
+    ]
+    return {
+      stack: [
+        heading(t('Состояние', 'Status')),
+        ...rows.map(([label, value], i): Content => ({
+          columns: [
+            {
+              stack: [
+                { text: label },
+                ...(i === 1
+                  ? [
+                      {
+                        text: t('Постоянная / Временная', 'Permanent / Temporary'),
+                        color: muted,
+                        fontSize: 9,
+                      },
+                    ]
+                  : []),
+                ...(i === 0 && data.path
+                  ? [{ ...wrapped(localize(paths, data.path)), color: muted }]
+                  : []),
+              ],
+            },
+            { text: value, width: 54, bold: true, color: wine, alignment: 'right' },
+          ],
+          margin: [0, 6, 0, 6],
+          fontSize: 11,
+        })),
+      ],
+    }
+  }
+
+  // Vector marks keep the damage symbols legible with any PDF viewer or printer.
+  function damageBox(type: number): CanvasElement[] {
+    const marks: CanvasElement[] = [
+      {
+        type: 'rect',
+        x: 0.5,
+        y: 0.5,
+        w: 10,
+        h: 10,
+        lineColor: type ? wine : '#aa9fa3',
+        lineWidth: 0.9,
+      },
+    ]
+    function stroke(x1: number, y1: number, x2: number, y2: number) {
+      marks.push({ type: 'line', x1, y1, x2, y2, lineWidth: 1.35, lineColor: wine })
+    }
+    if (type >= 1) stroke(1, 10, 10, 1)
+    if (type >= 2) stroke(1, 1, 10, 10)
+    if (type === 3) {
+      stroke(5.5, 1, 5.5, 10)
+      stroke(1, 5.5, 10, 5.5)
+    }
+    return marks
+  }
+
+  function healthTrack(health: number[]): Column {
+    const types = damageTypes()
+    return {
+      width: 290,
+      stack: [
+        heading(t('Здоровье', 'Health')),
+        {
+          table: {
+            widths: [12, '*', 28, 102],
+            body: healthLevels().map((level, i) => {
+              const type = health[i]
+              return [
+                { canvas: damageBox(type) },
+                { text: level, bold: !!type },
+                { text: penalties[i], alignment: 'center', color: type ? wine : muted },
+                { text: type ? types[type] : '', bold: true, color: wine },
+              ]
+            }),
+          },
+          layout: {
+            vLineWidth: () => 0,
+            hLineWidth: () => 0.5,
+            hLineColor: () => rule,
+            fillColor: (row) => (health[row] ? wound : null),
+          },
+        },
+      ],
+    }
+  }
+
+  return { heading, ratings, traits, field, status, healthTrack }
 }
 
 export async function characterPdf({ name, data }: CharacterRecord) {
+  const palette = settings.light ? lightPalette : darkPalette
+  const { wine, muted } = palette
+  const { heading, ratings, traits, field, status, healthTrack } = layout(palette)
   const characterName = title(name)
   const profile = profileFields().map(([key, label, dict]) =>
     field(label, dict ? localize(dict, data[key]) : data[key]),
@@ -206,7 +238,10 @@ export async function characterPdf({ name, data }: CharacterRecord) {
     images: { darkPack: darkPackLogo },
     pageMargins: [32, 47, 32, 40],
     info: { title: characterName + ' · V20' },
-    defaultStyle: { fontSize: 9.5, color: '#261d21' },
+    defaultStyle: { fontSize: 9.5, color: palette.ink },
+    background: (_page, size) => ({
+      canvas: [{ type: 'rect', x: 0, y: 0, w: size.width, h: size.height, color: palette.paper }],
+    }),
     header: {
       columns: [{ text: 'VAMPIRE   /   THE MASQUERADE' }, { text: 'V20', alignment: 'right' }],
       characterSpacing: 1.8,

@@ -180,6 +180,7 @@ test('preview opens the latest sheet in a separate PDF tab offline', async ({ pa
   }
 
   expect(await preview('Леон')).toBe(1)
+  await page.getByLabel('Сменить тему').click()
   await page.getByRole('button', { name: 'Добавить строку в Предметы' }).click()
   await page.getByRole('textbox', { name: 'Предметы 1' }).fill('Карта\nКомпас')
   await page
@@ -406,6 +407,7 @@ test('mobile name overlays the full-width portrait above two columns of profile 
   const name = await rect('.profile-name input')
   const player = await rect('.profile .fields > :nth-child(2)')
   const chronicle = await rect('.profile .fields > :nth-child(3)')
+  expect(photo.height).toBeCloseTo(photo.width, 1)
   expect(photo.width).toBe((await rect('.profile')).width)
   expect(name.top).toBeGreaterThan(photo.top + photo.height / 2)
   expect(name.bottom).toBeLessThanOrEqual(photo.bottom)

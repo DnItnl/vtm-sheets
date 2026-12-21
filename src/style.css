@@ -1103,7 +1103,8 @@ h3 {
     grid-area: 1 / 1 / 2 / -1;
   }
   .photo {
-    height: clamp(220px, 68vw, 360px);
+    width: 100%;
+    aspect-ratio: 1;
     border-radius: 10px;
     overflow: hidden;
     isolation: isolate;
