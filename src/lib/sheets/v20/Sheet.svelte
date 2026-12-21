@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { ArrowLeft, Camera, Check, Download, Eye, Printer, X } from '@lucide/svelte'
+  import { ArrowLeft, Camera, Check, Download, Eye, Pencil, Printer, X } from '@lucide/svelte'
   import { changeGeneration, limits, type CharacterRecord } from '../../rules/v20'
   import { clans, paths, portrait, t, title } from '../../state/locale.svelte'
   import { download } from '../../storage'
@@ -150,12 +150,16 @@
           )}
         </p>{/if}
       <div class="grid fields">
-        <label
-          >{t('Имя', 'Name')}<input
+        <label class="profile-name">
+          <span class="name-caption">{t('Имя', 'Name')}</span>
+          <input
+            aria-label={t('Имя', 'Name')}
             bind:value={character.name}
-            placeholder={t('Без имени', 'Unnamed')}
-          /><span class="paper">{character.name}</span></label
-        >
+            placeholder={t('Имя персонажа', 'Character name')}
+          />
+          <Pencil aria-hidden="true" />
+          <span class="paper">{character.name}</span>
+        </label>
         {#each profileFields() as [key, label, dict] (key)}
           {#if dict}
             <div class="field">{label}<Choice {label} {dict} bind:value={data[key]} /></div>

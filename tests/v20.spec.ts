@@ -394,3 +394,24 @@ test('portrait keeps WebP when supported', async ({ page }) => {
   await expect(page.locator('.photo img')).toHaveAttribute('src', /^data:image\/webp;base64,/)
   await expect(page.locator('.photo img')).toHaveJSProperty('naturalWidth', 720)
 })
+
+test('mobile name overlays the full-width portrait above two columns of profile fields', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await create(page)
+  const rect = async (selector: string) =>
+    page.locator(selector).evaluate((node) => node.getBoundingClientRect().toJSON())
+  const photo = await rect('.photo')
+  const name = await rect('.profile-name input')
+  const player = await rect('.profile .fields > :nth-child(2)')
+  const chronicle = await rect('.profile .fields > :nth-child(3)')
+  expect(photo.width).toBe((await rect('.profile')).width)
+  expect(name.top).toBeGreaterThan(photo.top + photo.height / 2)
+  expect(name.bottom).toBeLessThanOrEqual(photo.bottom)
+  expect(player.top).toBeGreaterThan(photo.bottom)
+  expect(player.top).toBe(chronicle.top)
+  expect(player.right).toBeLessThan(chronicle.left)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  expect((await rect('.profile-name input')).left).toBeGreaterThan((await rect('.photo')).right)
+})
