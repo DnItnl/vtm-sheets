@@ -54,7 +54,8 @@ const commonFields = {
   spent: score(999999),
 }
 const profileV2 = z.strictObject({ ...commonFields, age: text, role: text })
-export const V20Data = profileV2.extend({ items: text }).refine((d) => {
+const profileV3 = profileV2.extend({ items: text })
+export const V20Data = profileV3.extend({ chronicle: text }).refine((d) => {
   const { pool, trait } = limits(d.generation)
   return (
     d.blood <= pool &&
@@ -73,8 +74,9 @@ const metadata = {
   updatedAt: timestamp,
 }
 export const characterSchema = z.discriminatedUnion('edition', [
-  z.strictObject({ ...metadata, schemaVersion: z.literal(3), data: V20Data }),
+  z.strictObject({ ...metadata, schemaVersion: z.literal(4), data: V20Data }),
 ])
+const recordV3 = z.strictObject({ ...metadata, schemaVersion: z.literal(3), data: profileV3 })
 const recordV2 = z.strictObject({ ...metadata, schemaVersion: z.literal(2), data: profileV2 })
 const legacyRecord = z.strictObject({
   ...metadata,
@@ -85,24 +87,24 @@ const legacyRecord = z.strictObject({
 export function migrate(input: unknown): CharacterRecord {
   if (!input || typeof input !== 'object' || !('schemaVersion' in input))
     return characterSchema.parse(input)
-  if (input.schemaVersion === 2) {
-    const record = recordV2.parse(input)
-    return characterSchema.parse({
-      ...record,
-      schemaVersion: 3,
-      data: { ...record.data, items: '' },
-    })
-  }
   if (input.schemaVersion === 1) {
     const { data, ...record } = legacyRecord.parse(input)
-    const { chronicle, concept, ...fields } = data
-    const notes = chronicle
-      ? [fields.notes, 'Хроника: ' + chronicle].filter(Boolean).join('\n\n')
-      : fields.notes
-    return migrate({
+    const { concept, ...fields } = data
+    return characterSchema.parse({
       ...record,
-      schemaVersion: 2,
-      data: { ...fields, age: '', role: concept, notes },
+      schemaVersion: 4,
+      data: { ...fields, age: '', role: concept, items: '' },
+    })
+  }
+  if (input.schemaVersion === 2 || input.schemaVersion === 3) {
+    const record = input.schemaVersion === 2 ? recordV2.parse(input) : recordV3.parse(input)
+    // The old v1 migration appended the chronicle as a separate final paragraph.
+    // Copy it without deleting anything from user-authored notes.
+    const chronicle = /(?:^|\r?\n\r?\n)Хроника: ([^\r\n]+)$/.exec(record.data.notes)?.[1] ?? ''
+    return characterSchema.parse({
+      ...record,
+      schemaVersion: 4,
+      data: { items: '', ...record.data, chronicle },
     })
   }
   return characterSchema.parse(input)
@@ -114,12 +116,13 @@ export function createCharacter(name = ''): CharacterRecord {
   return {
     id: crypto.randomUUID(),
     edition: 'v20',
-    schemaVersion: 3,
+    schemaVersion: 4,
     name,
     createdAt: now,
     updatedAt: now,
     data: {
       player: '',
+      chronicle: '',
       age: '',
       nature: '',
       demeanor: '',

@@ -184,6 +184,10 @@ test('preview opens the latest sheet in a separate PDF tab offline', async ({ pa
 test('profile presets and custom values persist across languages', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await create(page)
+  await page.getByRole('textbox', { name: 'Хроника' }).fill('Ночной город')
+  await expect(page.locator('.traits.attributes > div').nth(1).locator('.trait > span')).toHaveText(
+    ['Обаяние', 'Манипуляция', 'Привлекательность'],
+  )
   await page.getByRole('textbox', { name: 'Возраст' }).fill('120')
   for (const [label, value] of [
     ['Натура', 'Судья'],
@@ -207,7 +211,8 @@ test('profile presets and custom values persist across languages', async ({ page
   await expect(page.getByText('Saved')).toBeVisible()
   await page.reload()
   await expect(page.getByRole('textbox', { name: 'Role' })).toHaveValue('Courier')
-  await expect(page.getByText(/Chronicle|Concept|Per turn/)).toHaveCount(0)
+  await expect(page.getByRole('textbox', { name: 'Chronicle' })).toHaveValue('Ночной город')
+  await expect(page.getByText(/Concept|Per turn/)).toHaveCount(0)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
 })
 

@@ -5,7 +5,7 @@ export function traitGroups(attributes: boolean) {
     ? [
         t('Физические|Сила|Ловкость|Выносливость', 'Physical|Strength|Dexterity|Stamina'),
         t(
-          'Социальные|Харизма|Манипулирование|Внешность',
+          'Социальные|Обаяние|Манипуляция|Привлекательность',
           'Social|Charisma|Manipulation|Appearance',
         ),
         t('Ментальные|Восприятие|Интеллект|Смекалка', 'Mental|Perception|Intelligence|Wits'),
@@ -37,6 +37,7 @@ export function traitGroups(attributes: boolean) {
 export function profileFields() {
   return [
     ['player', t('Игрок', 'Player')],
+    ['chronicle', t('Хроника', 'Chronicle')],
     ['age', t('Возраст', 'Age')],
     ['nature', t('Натура', 'Nature'), archetypes],
     ['demeanor', t('Маска', 'Demeanor'), archetypes],
