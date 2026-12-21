@@ -352,3 +352,45 @@ test('detail lists add and remove separate rows on mobile and print without cont
   await expect(page.locator('.notes li:visible')).toHaveCount(5)
   await expect(page.locator('.notes button:visible')).toHaveCount(0)
 })
+
+test('mobile portrait survives missing WebP encoder, reload, failed replacement and JSON import', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.addInitScript(() => {
+    const encode = HTMLCanvasElement.prototype.toDataURL
+    HTMLCanvasElement.prototype.toDataURL = function (type, quality) {
+      return encode.call(this, type === 'image/webp' ? 'image/png' : type, quality)
+    }
+    Reflect.deleteProperty(window, 'createImageBitmap')
+  })
+  await create(page)
+  const picker = page.locator('.photo input')
+  const photo = page.locator('.photo img')
+  await picker.setInputFiles('public/social/v20-ru.jpg')
+  await expect(photo).toHaveAttribute('src', /^data:image\/jpeg;base64,/)
+  await expect(photo).toHaveJSProperty('naturalWidth', 720)
+  await expect(page.getByText('Сохранено')).toBeVisible()
+  await page.reload()
+  await expect(photo).toHaveJSProperty('naturalHeight', 720)
+  await picker.setInputFiles({
+    name: 'bad.jpg',
+    mimeType: 'image/jpeg',
+    buffer: Buffer.from('bad'),
+  })
+  await expect(page.getByRole('alert')).toContainText('Не удалось загрузить фото')
+  await expect(photo).toHaveJSProperty('naturalWidth', 720)
+  const download = page.waitForEvent('download')
+  await page.getByLabel('Экспорт JSON').click()
+  const file = await (await download).path()
+  await page.getByRole('link', { name: 'Персонажи' }).click()
+  await page.locator('.tools input[type=file]').setInputFiles(file)
+  await expect(page.locator('article img[src^="data:image/jpeg"]')).toHaveCount(2)
+})
+
+test('portrait keeps WebP when supported', async ({ page }) => {
+  await create(page)
+  await page.locator('.photo input').setInputFiles('public/icon-512.png')
+  await expect(page.locator('.photo img')).toHaveAttribute('src', /^data:image\/webp;base64,/)
+  await expect(page.locator('.photo img')).toHaveJSProperty('naturalWidth', 720)
+})

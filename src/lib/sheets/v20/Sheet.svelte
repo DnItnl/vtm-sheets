@@ -11,6 +11,7 @@
   import DotRating from '../../components/DotRating.svelte'
   import DamageTrack from '../../components/DamageTrack.svelte'
   import TextList from '../../components/TextList.svelte'
+  import { preparePortrait } from './portrait'
   import Traits from './Traits.svelte'
   import Advantages from './Advantages.svelte'
   let { character }: { character: CharacterRecord } = $props()
@@ -18,36 +19,19 @@
   const max = $derived(limits(data.generation))
   let picture: HTMLInputElement
   let photoError = $state(false)
+  let uploading = $state(false)
   async function upload(file?: File) {
-    if (!file) return
-    const target = data
+    if (!file || uploading) return
+    picture.value = ''
+    photoError = false
+    uploading = true
     try {
-      const bitmap = await createImageBitmap(file)
-      const canvas = document.createElement('canvas')
-      canvas.width = canvas.height = 720
-      const side = Math.min(bitmap.width, bitmap.height)
-      canvas
-        .getContext('2d')!
-        .drawImage(
-          bitmap,
-          (bitmap.width - side) / 2,
-          (bitmap.height - side) / 2,
-          side,
-          side,
-          0,
-          0,
-          720,
-          720,
-        )
-      bitmap.close()
-      const url = canvas.toDataURL('image/webp', 0.85)
-      if (!url.startsWith('data:image/webp')) throw Error()
-      target.portrait = url
-      photoError = false
+      data.portrait = await preparePortrait(file)
     } catch {
       photoError = true
+    } finally {
+      uploading = false
     }
-    picture.value = ''
   }
 
   const saving = untrack(() => autosave(character))
@@ -147,15 +131,23 @@
         />
         <button
           aria-label={t('Загрузить портрет', 'Upload portrait')}
+          disabled={uploading}
           onclick={() => picture.click()}><Camera /></button
         >
         {#if data.portrait}<button
             aria-label={t('Удалить портрет', 'Remove portrait')}
-            onclick={() => (data.portrait = '')}><X /></button
+            disabled={uploading}
+            onclick={() => {
+              data.portrait = ''
+              photoError = false
+            }}><X /></button
           >{/if}
       </div>
       {#if photoError}<p role="alert">
-          {t('Не удалось прочитать фото', 'Could not read image')}
+          {t(
+            'Не удалось загрузить фото. Попробуйте выбрать JPG или PNG.',
+            'Could not load the photo. Try a JPG or PNG file.',
+          )}
         </p>{/if}
       <div class="grid fields">
         <label

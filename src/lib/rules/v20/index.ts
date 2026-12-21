@@ -29,7 +29,7 @@ const commonFields = {
   portrait: z.union([
     z.literal(''),
     z.enum(['0', '1', '2']),
-    z.string().regex(/^data:image\/webp;base64,[A-Za-z0-9+/]+=*$/),
+    z.string().regex(/^data:image\/(?:webp|jpeg);base64,[A-Za-z0-9+/]+=*$/),
   ]),
   generation: score(15, 4),
   attributes: z.array(score(9, 1)).length(9),
