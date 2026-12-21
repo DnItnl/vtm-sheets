@@ -19,7 +19,16 @@ test('edit, close immediately and reopen offline', async ({ page, context }) => 
   await dot.click()
   await expect(dot).toHaveAttribute('aria-pressed', 'true')
   await dot.click()
-  await page.getByRole('button', { name: 'Синяки Нет урона' }).click()
+  await expect(page.locator('.health-levels .wound')).toHaveText([
+    'Помят',
+    'Легко ранен−1',
+    'Ранен−1',
+    'Серьёзно ранен−2',
+    'Тяжело ранен−2',
+    'Едва жив−5',
+    'При смерти',
+  ])
+  await page.getByRole('button', { name: 'Помят Нет урона' }).click()
   await page.getByRole('button', { name: 'Добавить' }).first().click()
   await page.getByLabel('Дисциплины', { exact: true }).fill('Присутствие')
   await expect(page.getByText('Сохранено')).toBeVisible()
@@ -31,7 +40,7 @@ test('edit, close immediately and reopen offline', async ({ page, context }) => 
   await next.goto(url)
   await expect(next.getByRole('textbox', { name: 'Имя', exact: true })).toHaveValue('Леон')
   await expect(next.getByLabel('Заметки')).toHaveValue('Встреча у реки')
-  await expect(next.getByRole('button', { name: 'Синяки Ударный' })).toBeVisible()
+  await expect(next.getByRole('button', { name: 'Помят Ударный' })).toBeVisible()
   await expect(next.getByRole('button', { name: 'Сила 3', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -109,7 +118,7 @@ test('theme, temporary willpower, virtues, experience and notes persist', async 
   await page.getByRole('button', { name: 'Постоянная воля 6' }).click()
   await page.getByRole('button', { name: 'Временная воля 5' }).click()
   await page.getByRole('button', { name: 'Постоянная воля 3' }).click()
-  await page.getByLabel('Совесть / Убеждённость').selectOption({ label: 'Убеждённость' })
+  await page.getByLabel('Совесть / Решимость').selectOption({ label: 'Решимость' })
   await page.getByRole('spinbutton', { name: 'Всего' }).fill('42')
   await page.getByRole('spinbutton', { name: 'Потрачено' }).fill('13')
   await page.getByRole('button', { name: 'Добавить строку в Ритуалы' }).click()
@@ -128,7 +137,7 @@ test('theme, temporary willpower, virtues, experience and notes persist', async 
     'aria-pressed',
     'true',
   )
-  await expect(page.getByLabel('Убеждённость 1', { exact: true })).toHaveAttribute(
+  await expect(page.getByLabel('Решимость 1', { exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
   )
@@ -186,7 +195,7 @@ test('profile presets and custom values persist across languages', async ({ page
   await create(page)
   await page.getByRole('textbox', { name: 'Хроника' }).fill('Ночной город')
   await expect(page.locator('.traits.attributes > div').nth(1).locator('.trait > span')).toHaveText(
-    ['Обаяние', 'Манипуляция', 'Привлекательность'],
+    ['Обаяние', 'Манипуляция', 'Внешность'],
   )
   await page.getByRole('textbox', { name: 'Возраст' }).fill('120')
   for (const [label, value] of [

@@ -5,7 +5,7 @@ export function traitGroups(attributes: boolean) {
     ? [
         t('Физические|Сила|Ловкость|Выносливость', 'Physical|Strength|Dexterity|Stamina'),
         t(
-          'Социальные|Обаяние|Манипуляция|Привлекательность',
+          'Социальные|Обаяние|Манипуляция|Внешность',
           'Social|Charisma|Manipulation|Appearance',
         ),
         t('Ментальные|Восприятие|Интеллект|Смекалка', 'Mental|Perception|Intelligence|Wits'),
@@ -57,7 +57,7 @@ export function noteFields() {
 
 export function virtuePairs() {
   return [
-    [t('Совесть', 'Conscience'), t('Убеждённость', 'Conviction')],
+    [t('Совесть', 'Conscience'), t('Решимость', 'Conviction')],
     [t('Самоконтроль', 'Self-Control'), t('Инстинкт', 'Instinct')],
     [t('Смелость', 'Courage')],
   ]
@@ -65,7 +65,7 @@ export function virtuePairs() {
 export const penalties = ['', '−1', '−1', '−2', '−2', '−5', '']
 export function healthLevels() {
   return t(
-    'Синяки|Повреждён|Травмирован|Ранен|Тяжело ранен|Искалечен|Обездвижен',
+    'Помят|Легко ранен|Ранен|Серьёзно ранен|Тяжело ранен|Едва жив|При смерти',
     'Bruised|Hurt|Injured|Wounded|Mauled|Crippled|Incapacitated',
   ).split('|')
 }
