@@ -55,7 +55,8 @@ const commonFields = {
 }
 const profileV2 = z.strictObject({ ...commonFields, age: text, role: text })
 const profileV3 = profileV2.extend({ items: text })
-export const V20Data = profileV3.extend({ chronicle: text }).refine((d) => {
+const profileV4 = profileV3.extend({ chronicle: text })
+export const V20Data = profileV4.extend({ contacts: text }).refine((d) => {
   const { pool, trait } = limits(d.generation)
   return (
     d.blood <= pool &&
@@ -74,8 +75,9 @@ const metadata = {
   updatedAt: timestamp,
 }
 export const characterSchema = z.discriminatedUnion('edition', [
-  z.strictObject({ ...metadata, schemaVersion: z.literal(4), data: V20Data }),
+  z.strictObject({ ...metadata, schemaVersion: z.literal(5), data: V20Data }),
 ])
+const recordV4 = z.strictObject({ ...metadata, schemaVersion: z.literal(4), data: profileV4 })
 const recordV3 = z.strictObject({ ...metadata, schemaVersion: z.literal(3), data: profileV3 })
 const recordV2 = z.strictObject({ ...metadata, schemaVersion: z.literal(2), data: profileV2 })
 const legacyRecord = z.strictObject({
@@ -92,8 +94,8 @@ export function migrate(input: unknown): CharacterRecord {
     const { concept, ...fields } = data
     return characterSchema.parse({
       ...record,
-      schemaVersion: 4,
-      data: { ...fields, age: '', role: concept, items: '' },
+      schemaVersion: 5,
+      data: { ...fields, age: '', role: concept, items: '', contacts: '' },
     })
   }
   if (input.schemaVersion === 2 || input.schemaVersion === 3) {
@@ -103,8 +105,16 @@ export function migrate(input: unknown): CharacterRecord {
     const chronicle = /(?:^|\r?\n\r?\n)Хроника: ([^\r\n]+)$/.exec(record.data.notes)?.[1] ?? ''
     return characterSchema.parse({
       ...record,
-      schemaVersion: 4,
-      data: { items: '', ...record.data, chronicle },
+      schemaVersion: 5,
+      data: { items: '', ...record.data, chronicle, contacts: '' },
+    })
+  }
+  if (input.schemaVersion === 4) {
+    const record = recordV4.parse(input)
+    return characterSchema.parse({
+      ...record,
+      schemaVersion: 5,
+      data: { ...record.data, contacts: '' },
     })
   }
   return characterSchema.parse(input)
@@ -116,7 +126,7 @@ export function createCharacter(name = ''): CharacterRecord {
   return {
     id: crypto.randomUUID(),
     edition: 'v20',
-    schemaVersion: 4,
+    schemaVersion: 5,
     name,
     createdAt: now,
     updatedAt: now,
@@ -149,6 +159,7 @@ export function createCharacter(name = ''): CharacterRecord {
       rituals: '',
       weakness: '',
       items: '',
+      contacts: '',
       notes: '',
       xp: 0,
       spent: 0,

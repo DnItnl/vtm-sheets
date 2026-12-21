@@ -377,7 +377,7 @@ export async function characterPdf({ name, data }: CharacterRecord) {
             t('Дисциплины', 'Disciplines'),
             data.disciplines.map((item) => ({ ...item, name: localize(powers, item.name) })),
           ),
-          ratings(t('Дополнения', 'Backgrounds'), data.backgrounds),
+          ratings(t('Биография', 'Backgrounds'), data.backgrounds),
           ratings(t('Добродетели', 'Virtues'), virtues),
         ],
         columnGap: 18,

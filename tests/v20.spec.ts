@@ -184,6 +184,8 @@ test('preview opens the latest sheet in a separate PDF tab offline', async ({ pa
   await page.getByLabel('Сменить тему').click()
   await page.getByRole('button', { name: 'Добавить строку в Предметы' }).click()
   await page.getByRole('textbox', { name: 'Предметы 1' }).fill('Карта\nКомпас')
+  await page.getByRole('button', { name: 'Добавить строку в Контакты' }).click()
+  await page.getByRole('textbox', { name: 'Контакты 1' }).fill('Анна')
   await page
     .getByRole('textbox', { name: 'Заметки' })
     .fill(
@@ -336,7 +338,7 @@ test('detail lists add and remove separate rows on mobile and print without cont
 }) => {
   await page.setViewportSize({ width: 360, height: 800 })
   await create(page)
-  const names = ['Достоинства', 'Недостатки', 'Слабости', 'Ритуалы', 'Предметы']
+  const names = ['Достоинства', 'Недостатки', 'Слабости', 'Ритуалы', 'Предметы', 'Контакты']
   for (const name of names) {
     const list = page.getByRole('group', { name, exact: true })
     const add = list.getByRole('button', { name: /Добавить/ })
@@ -354,7 +356,7 @@ test('detail lists add and remove separate rows on mobile and print without cont
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
   await page.emulateMedia({ media: 'print' })
-  await expect(page.locator('.notes li:visible')).toHaveCount(5)
+  await expect(page.locator('.notes li:visible')).toHaveCount(names.length)
   await expect(page.locator('.notes button:visible')).toHaveCount(0)
 })
 

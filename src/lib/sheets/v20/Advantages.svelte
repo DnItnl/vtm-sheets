@@ -12,7 +12,7 @@
 <div class="grid advantages">
   {#each groups as key (key)}
     {@const discipline = key === 'disciplines'}
-    {@const label = discipline ? t('Дисциплины', 'Disciplines') : t('Дополнения', 'Backgrounds')}
+    {@const label = discipline ? t('Дисциплины', 'Disciplines') : t('Биография', 'Backgrounds')}
     <div>
       <h3>{label}</h3>
       {#each data[key] as item, i (item)}

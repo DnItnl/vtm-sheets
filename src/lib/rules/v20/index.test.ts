@@ -37,7 +37,7 @@ describe('V20', () => {
   })
   it('upgrades v1 sheets without losing the old concept or chronicle', () => {
     const current = createCharacter('Алекс')
-    const { age, role, items, ...fields } = current.data
+    const { age, role, items, contacts, ...fields } = current.data
     const old = {
       ...current,
       schemaVersion: 1,
@@ -53,20 +53,28 @@ describe('V20', () => {
   })
   it('migrates v2 sheets with empty items and preserves edited inventory', () => {
     const current = createCharacter()
-    const { items, chronicle, ...data } = current.data
+    const { items, chronicle, contacts, ...data } = current.data
     expect(migrate({ ...current, schemaVersion: 2, data })).toEqual(current)
     current.data.items = 'Ключи\nБлокнот'
     expect(migrate(JSON.parse(JSON.stringify(current)))).toEqual(current)
   })
   it('copies a legacy chronicle paragraph once and keeps v3 notes and items intact', () => {
     const current = createCharacter()
-    const { chronicle, ...data } = current.data
+    const { chronicle, contacts, ...data } = current.data
     data.items = 'Ключи'
     data.notes = 'Запись\n\nХроника: Тени'
     const record = migrate({ ...current, schemaVersion: 3, data })
-    expect(record.data).toEqual({ ...data, chronicle: 'Тени' })
+    expect(record.data).toEqual({ ...data, contacts: '', chronicle: 'Тени' })
     record.data.chronicle = ''
     expect(migrate(record).data.chronicle).toBe('')
+  })
+  it('adds empty contacts to v4 and preserves edited contacts through JSON', () => {
+    const current = createCharacter()
+    current.data.items = 'Ключ'
+    const { contacts, ...data } = current.data
+    expect(migrate({ ...current, schemaVersion: 4, data })).toEqual(current)
+    current.data.contacts = 'Анна\nБорис'
+    expect(migrate(JSON.parse(JSON.stringify(current)))).toEqual(current)
   })
   it('round trips and rejects incompatible data', () => {
     for (const c of [...examples(), createCharacter()]) {
@@ -82,7 +90,7 @@ describe('V20', () => {
           false,
         )
       }
-      expect(characterSchema.safeParse({ ...c, schemaVersion: 5 }).success).toBe(false)
+      expect(characterSchema.safeParse({ ...c, schemaVersion: 6 }).success).toBe(false)
     }
   })
 })

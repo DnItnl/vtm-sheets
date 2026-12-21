@@ -51,6 +51,7 @@ export function noteFields() {
     ['weakness', t('Слабости', 'Weaknesses')],
     ['rituals', t('Ритуалы', 'Rituals')],
     ['items', t('Предметы', 'Items')],
+    ['contacts', t('Контакты', 'Contacts')],
     ['notes', t('Заметки', 'Notes')],
   ] as const
 }
