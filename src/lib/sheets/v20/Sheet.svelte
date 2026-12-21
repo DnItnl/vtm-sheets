@@ -10,6 +10,7 @@
   import Choice from '../../components/Choice.svelte'
   import DotRating from '../../components/DotRating.svelte'
   import DamageTrack from '../../components/DamageTrack.svelte'
+  import NotesEditor from '../../notes/NotesEditor.svelte'
   import TextList from '../../components/TextList.svelte'
   import { preparePortrait } from './portrait'
   import Traits from './Traits.svelte'
@@ -274,11 +275,7 @@
     <div class="notes">
       {#each noteFields() as [key, label] (key)}
         {#if key === 'notes'}
-          <label
-            >{label}<textarea rows="6" bind:value={data.notes}></textarea><span class="paper"
-              >{data.notes}</span
-            ></label
-          >
+          <NotesEditor {label} bind:value={data.notes} />
         {:else}
           <TextList {label} bind:value={data[key]} />
         {/if}

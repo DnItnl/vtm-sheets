@@ -51,6 +51,7 @@ test('edit, close immediately and reopen offline', async ({ page, context }) => 
   await next.emulateMedia({ media: 'print' })
   await expect(next.getByText('Athletics', { exact: true })).toBeVisible()
   await expect(next.locator('header')).toBeHidden()
+  await expect(next.locator('.print-notes')).toContainText('Встреча у реки')
   const pdf = await next.pdf({ preferCSSPageSize: true })
   expect(pdf.toString('latin1')).toMatch(/MediaBox\s*\[0 0 59[45].* 84[12]/)
 })
@@ -185,7 +186,10 @@ test('preview opens the latest sheet in a separate PDF tab offline', async ({ pa
   await page.getByRole('textbox', { name: 'Предметы 1' }).fill('Карта\nКомпас')
   await page
     .getByRole('textbox', { name: 'Заметки' })
-    .fill('Длинная запись в дневнике.\n'.repeat(120))
+    .fill(
+      '# Встреча\n- [x] ***Задача***\n\n| Кто | Где |\n|---|---|\n| [Леон](https://example.org) | *Парк* |\n\n' +
+        'Длинная запись в дневнике.\n'.repeat(120),
+    )
   await page.getByRole('button', { name: 'Дополнительно' }).click()
   await page.getByRole('textbox', { name: 'Имя', exact: true }).fill('Валентина')
   expect(await preview('Валентина')).toBeGreaterThan(1)
@@ -416,4 +420,48 @@ test('mobile name overlays the full-width portrait above two columns of profile 
   expect(player.right).toBeLessThan(chronicle.left)
   await page.setViewportSize({ width: 1280, height: 800 })
   expect((await rect('.profile-name input')).left).toBeGreaterThan((await rect('.photo')).right)
+})
+
+test('mobile Markdown editor, interactive tasks, folding, print and persistence', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await create(page)
+  const editor = page.locator('.journal')
+  const textarea = editor.getByRole('textbox', { name: 'Заметки' })
+  await textarea.fill('Гавань')
+  await textarea.selectText()
+  await editor.getByRole('button', { name: 'Жирный' }).click()
+  await expect(textarea).toHaveValue('**Гавань**')
+  await editor.getByLabel('Ещё инструменты').click()
+  await editor.getByLabel('Таблица').click()
+  await expect(textarea).toHaveValue(/\| Имя \| Клан \|/)
+  const source =
+    '# Запись\nВстреча у старого причала после заката.\n## Планы\n- [ ] Забрать **ключ**\n# Итоги\n<img src="bad">\n\n| Первый | Второй | Третий | Четвёртый |\n|---|---|---|---|\n| А | Б | В | Г |'
+  await textarea.fill(source)
+  await editor.getByLabel('На весь экран').click()
+  await expect(editor.getByRole('dialog')).toBeVisible()
+  await editor.getByRole('button', { name: 'Просмотр' }).click()
+  const line = editor.getByText('Встреча у старого причала после заката.')
+  await expect(line).toBeVisible()
+  expect((await line.boundingBox())!.width).toBeGreaterThan(200)
+  await expect(editor.locator('img')).toHaveCount(0)
+  const task = editor.getByRole('checkbox', { name: 'Забрать ключ' })
+  await task.click()
+  await expect(task).toBeChecked()
+  await page.keyboard.press('Escape')
+  await expect(editor.getByRole('dialog')).toBeHidden()
+  await editor.getByRole('button', { name: 'Запись' }).click()
+  await expect(task).toBeHidden()
+  await expect(editor.getByRole('button', { name: 'Итоги' })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await page.emulateMedia({ media: 'print' })
+  await expect(task).toBeVisible()
+  await expect(editor.getByRole('button', { name: 'Правка' })).toBeHidden()
+  await page.emulateMedia({ media: 'screen' })
+  await editor.getByRole('button', { name: 'Правка' }).click()
+  await expect(textarea).toHaveValue(source.replace('[ ]', '[x]'))
+  await expect(page.getByText('Сохранено')).toBeVisible()
+  await page.reload()
+  await expect(textarea).toHaveValue(source.replace('[ ]', '[x]'))
 })

@@ -17,6 +17,7 @@
     "@fontsource/cormorant-garamond": "^5.2.0",
     "@lucide/svelte": "^0.544.0",
     "dexie": "^4.0.11",
+    "markdown-it": "^15.2.0",
     "pdfmake": "^0.3.16",
     "svelte": "^5.38.0",
     "zod": "^4.0.0"

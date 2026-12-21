@@ -3,6 +3,9 @@ import pdfMake from 'pdfmake/build/pdfmake'
 import type { CanvasElement, Column, Content, TDocumentDefinitions } from 'pdfmake/interfaces'
 import regular from 'pdfmake/fonts/Roboto/Roboto-Regular.ttf?inline'
 import medium from 'pdfmake/fonts/Roboto/Roboto-Medium.ttf?inline'
+import italic from 'pdfmake/fonts/Roboto/Roboto-Italic.ttf?inline'
+import mediumItalic from 'pdfmake/fonts/Roboto/Roboto-MediumItalic.ttf?inline'
+import { parseNotes, type Run } from '../../notes/markdown'
 import { listLines } from '../../rules/v20/listLines'
 import { limits, type CharacterRecord, type Data } from '../../rules/v20'
 import {
@@ -26,6 +29,8 @@ import {
 } from './labels'
 
 pdfMake.addVirtualFileSystem({
+  'Roboto-Italic.ttf': italic.split(',')[1],
+  'Roboto-MediumItalic.ttf': mediumItalic.split(',')[1],
   'Roboto-Regular.ttf': regular.split(',')[1],
   'Roboto-Medium.ttf': medium.split(',')[1],
 })
@@ -74,6 +79,68 @@ function wrapped(text: string, threshold = 16) {
 function layout({ wine, muted, stripe, rule, wound }: typeof lightPalette) {
   function heading(text: string): Content {
     return { text, bold: true, fontSize: 13, color: wine, margin: [0, 10, 0, 4] }
+  }
+
+  function journal(source: string): Content[] {
+    function rich(runs: Run[]): Content[] {
+      return runs.map((run): Content => ({
+        ...wrapped(run.text, 24),
+        ...(run.bold && { bold: true }),
+        ...(run.italic && { italics: true }),
+        ...(run.code && { background: stripe }),
+        ...(run.href && { link: run.href, color: wine, decoration: 'underline' }),
+        ...(run.strike && { decoration: 'lineThrough' }),
+      }))
+    }
+
+    return parseNotes(source).map((block): Content => {
+      if (block.kind === 'rule') {
+        return {
+          canvas: [{ type: 'line', x1: 0, y1: 0, x2: 530, y2: 0, lineColor: rule }],
+          margin: [0, 6],
+        }
+      }
+      if (block.table) {
+        const columns = block.table[0].length
+        // Very wide tables are more legible as wrapped rows on A4.
+        if (columns > 8) {
+          return {
+            stack: block.table.map((row) => ({
+              text: row.flatMap((cell, i) => [i ? '  |  ' : '', ...rich(cell)]),
+            })),
+          }
+        }
+        return {
+          table: {
+            widths: Array(columns).fill('*'),
+            headerRows: 1,
+            body: block.table.map((row, index) =>
+              row.map((cell) => ({
+                text: rich(cell),
+                bold: index === 0,
+                wordBreak: 'break-all' as const,
+              })),
+            ),
+          },
+          layout: {
+            hLineColor: () => rule,
+            vLineColor: () => rule,
+            fillColor: (row) => (row === 0 ? stripe : null),
+          },
+          margin: [0, 4],
+        }
+      }
+      const marker = block.task ? (block.task.checked ? '[x]' : '[ ]') : block.marker
+      const left = Math.max(0, Math.min(block.depth - 1, 5)) * 12 + (block.quote ? 12 : 0)
+      return {
+        text: [...(marker ? [{ text: marker + '  ', color: wine }] : []), ...rich(block.runs)],
+        margin: [left, block.level ? 6 : 0, 0, 3],
+        ...(block.level && { fontSize: Math.max(11, 16 - block.level), bold: true, color: wine }),
+        ...(block.quote && { italics: true, color: muted }),
+        ...(block.task?.checked && { decoration: 'lineThrough', color: muted }),
+        ...(block.kind === 'code' && { background: stripe, preserveLeadingSpaces: true }),
+      }
+    })
   }
 
   function ratings(group: string, items: { name: string; value: number }[]): Content {
@@ -216,13 +283,13 @@ function layout({ wine, muted, stripe, rule, wound }: typeof lightPalette) {
     }
   }
 
-  return { heading, ratings, traits, field, status, healthTrack }
+  return { heading, ratings, traits, field, status, healthTrack, journal }
 }
 
 export async function characterPdf({ name, data }: CharacterRecord) {
   const palette = settings.light ? lightPalette : darkPalette
   const { wine, muted } = palette
-  const { heading, ratings, traits, field, status, healthTrack } = layout(palette)
+  const { heading, ratings, traits, field, status, healthTrack, journal } = layout(palette)
   const characterName = title(name)
   const profile = profileFields().map(([key, label, dict]) =>
     field(label, dict ? localize(dict, data[key]) : data[key]),
@@ -329,7 +396,7 @@ export async function characterPdf({ name, data }: CharacterRecord) {
         if (!value.trim()) return []
         const content =
           key === 'notes'
-            ? wrapped(value, 50)
+            ? { stack: journal(value) }
             : {
                 ul: listLines(value)
                   .filter((line) => line.trim())
